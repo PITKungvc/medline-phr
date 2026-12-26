@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   HeartHandshake,
   Lock,
@@ -78,18 +80,27 @@ export function LoginView({ onLogin }: LoginViewProps) {
       <div className="mx-auto grid w-full max-w-[1040px] grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
         {/* Left: Product context & 4 Role Selector */}
         <section className="lg:col-span-7 space-y-6">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
-              ML
-            </span>
-            <div>
-              <p className="text-base font-medium leading-none text-[var(--text-primary)]">
-                MedLine
-              </p>
-              <p className="mt-1 font-mono text-[11px] leading-none text-[var(--text-muted)]">
-                Personal Health Record & Clinical Timeline
-              </p>
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
+                ML
+              </span>
+              <div>
+                <p className="text-base font-medium leading-none text-[var(--text-primary)]">
+                  MedLine
+                </p>
+                <p className="mt-1 font-mono text-[11px] leading-none text-[var(--text-muted)]">
+                  Personal Health Record & Clinical Timeline
+                </p>
+              </div>
             </div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeft size={14} strokeWidth={1.5} />
+              <span>กลับหน้าแรก</span>
+            </Link>
           </div>
 
           <div>

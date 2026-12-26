@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Database,
   HeartHandshake,
+  Home,
   LogOut,
   Menu,
   Radio,
@@ -340,6 +342,14 @@ export function AppShell() {
 
         {/* Clean Footer */}
         <div className="space-y-2 border-t border-[var(--border-hairline)] pt-4 pb-10">
+          <Link
+            href="/"
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+          >
+            <Home size={15} strokeWidth={1.5} />
+            <span>หน้าแรกและคลังสื่อ</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => pdpaDialogRef.current?.showModal()}
