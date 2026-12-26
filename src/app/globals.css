@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f7f6f2;
+  --bg-sidebar: #f1efe9;
+  --bg-card: #ffffff;
+  --bg-raised: #eeece6;
+  --border-hairline: rgba(26, 29, 30, 0.09);
+  --border-strong: rgba(26, 29, 30, 0.16);
+
+  --text-primary: #1a1d1e;
+  --text-secondary: #525b60;
+  --text-muted: #6c767c;
+
+  --accent: #0f766e;
+  --accent-hover: #0d645d;
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --accent-border: rgba(15, 118, 110, 0.24);
+
+  --positive: #15803d;
+  --positive-soft: rgba(21, 128, 61, 0.09);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.09);
+  --critical: #dc2626;
+  --critical-soft: rgba(220, 38, 38, 0.08);
+
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-plex-thai), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* {
+  border-color: var(--border-hairline);
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> modal scroll containment & styling (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px rgba(26, 29, 30, 0.12);
+  max-width: min(560px, calc(100vw - 32px));
+  width: 100%;
+}
+
+dialog::backdrop {
+  background: rgba(26, 29, 30, 0.38);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Clean 1-page A4 print layout */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-a4-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}
