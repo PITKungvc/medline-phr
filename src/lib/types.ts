@@ -119,6 +119,10 @@ export interface PatientProfile {
   };
   pdpaConsentAccepted: boolean;
   pdpaConsentDate: string;
+  caregiverManaged?: boolean;
+  caregiverRelation?: string;
+  primaryHospital?: string;
+  latestVitalNote?: string;
 }
 
 export interface RedFlagAlert {

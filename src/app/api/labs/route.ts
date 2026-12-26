@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
-import { INITIAL_PATIENT } from "@/lib/mock-data";
 import type { LabReport } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as { report: LabReport };
+  const body = (await request.json()) as { report: LabReport; patientId?: string };
   const supabase = getSupabaseClient();
 
   if (!supabase) {
@@ -14,7 +13,7 @@ export async function POST(request: Request) {
   const lab = body.report;
   const { error } = await supabase.from("lab_reports").insert({
     id: lab.id,
-    patient_id: INITIAL_PATIENT.id,
+    patient_id: body.patientId ?? "PAT-0841",
     title: lab.title,
     hospital: lab.hospital,
     date: lab.date,

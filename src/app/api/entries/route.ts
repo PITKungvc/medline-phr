@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
-import { INITIAL_PATIENT } from "@/lib/mock-data";
 import type { DiaryEntry } from "@/lib/types";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
     entry: DiaryEntry;
-    target?: "primary" | "dependent";
+    patientId?: string;
   };
 
   const supabase = getSupabaseClient();
@@ -14,7 +13,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, source: "mock", entry: body.entry });
   }
 
-  const patientId = body.target === "dependent" ? "PAT-0219" : INITIAL_PATIENT.id;
+  const patientId = body.patientId ?? "PAT-0841";
   const e = body.entry;
 
   const { error } = await supabase.from("diary_entries").insert({

@@ -25,10 +25,9 @@ import type {
 } from "@/lib/types";
 import {
   INITIAL_AUDIT_LOGS,
-  INITIAL_DEPENDENT_ENTRIES,
-  INITIAL_DIARY_ENTRIES,
-  INITIAL_LAB_REPORTS,
-  INITIAL_PATIENT,
+  INITIAL_ENTRIES_BY_PATIENT,
+  INITIAL_LABS_BY_PATIENT,
+  INITIAL_PATIENTS,
   detectRedFlags,
 } from "@/lib/mock-data";
 import { LoginView } from "./LoginView";
@@ -43,45 +42,14 @@ const SESSION_STORAGE_KEY = "medline_phr_session_v1";
 const ALL_NAV_ITEMS: {
   id: UserRole;
   label: string;
-  desc: string;
   icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
   allowedFor: AuthRole[];
 }[] = [
-  {
-    id: "admin",
-    label: "ศูนย์ตรวจสอบ (Admin)",
-    desc: "Audit Logs · ภาพรวมระบบ",
-    icon: ShieldEllipsis,
-    allowedFor: ["admin"],
-  },
-  {
-    id: "patient",
-    label: "ผู้ป่วย (Patient)",
-    desc: "บันทึกประจำวัน · สแกนผลตรวจ",
-    icon: User,
-    allowedFor: ["patient", "admin"],
-  },
-  {
-    id: "doctor",
-    label: "แพทย์ (Doctor)",
-    desc: "สรุป A4 · ไทม์ไลน์ AI",
-    icon: Stethoscope,
-    allowedFor: ["doctor", "admin"],
-  },
-  {
-    id: "caregiver",
-    label: "ผู้ดูแล (Caregiver)",
-    desc: "ติดตามอาการผู้สูงอายุ",
-    icon: HeartHandshake,
-    allowedFor: ["caregiver", "admin"],
-  },
-  {
-    id: "nfc",
-    label: "NFC & PDPA",
-    desc: "บัตรแตะ · PIN · Pattern",
-    icon: Radio,
-    allowedFor: ["patient", "doctor", "caregiver", "admin"],
-  },
+  { id: "admin", label: "ตรวจสอบระบบ", icon: ShieldEllipsis, allowedFor: ["admin"] },
+  { id: "patient", label: "บันทึกสุขภาพ", icon: User, allowedFor: ["patient", "admin"] },
+  { id: "doctor", label: "ติดตามผู้ป่วย", icon: Stethoscope, allowedFor: ["doctor", "admin"] },
+  { id: "caregiver", label: "ผู้ป่วยในความดูแล", icon: HeartHandshake, allowedFor: ["caregiver", "admin"] },
+  { id: "nfc", label: "NFC & PDPA", icon: Radio, allowedFor: ["patient", "doctor", "caregiver", "admin"] },
 ];
 
 export function AppShell() {
@@ -92,19 +60,22 @@ export function AppShell() {
   const [patientTab, setPatientTab] = useState<PatientTab>("diary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [patient, setPatient] = useState<PatientProfile>(INITIAL_PATIENT);
-  const [entries, setEntries] = useState<DiaryEntry[]>(INITIAL_DIARY_ENTRIES);
-  const [labReports, setLabReports] = useState<LabReport[]>(INITIAL_LAB_REPORTS);
-  const [dependentEntries, setDependentEntries] = useState<DiaryEntry[]>(
-    INITIAL_DEPENDENT_ENTRIES
+  const [patients, setPatients] = useState<PatientProfile[]>(INITIAL_PATIENTS);
+  const [entriesByPatient, setEntriesByPatient] = useState<Record<string, DiaryEntry[]>>(
+    INITIAL_ENTRIES_BY_PATIENT
   );
+  const [labsByPatient, setLabsByPatient] = useState<Record<string, LabReport[]>>(
+    INITIAL_LABS_BY_PATIENT
+  );
+  const [selectedDoctorPatientId, setSelectedDoctorPatientId] = useState<string>("PAT-0841");
+  const [selectedDependentId, setSelectedDependentId] = useState<string>("PAT-0219");
+
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
   const [reminderEnabled, setReminderEnabled] = useState(true);
   const [dataSource, setDataSource] = useState<"loading" | "supabase" | "mock">("loading");
 
   const pdpaDialogRef = useRef<HTMLDialogElement>(null);
 
-  // Restore saved session if present
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
@@ -116,7 +87,7 @@ export function AppShell() {
         }
       }
     } catch {
-      // Ignore storage errors
+      // ignore
     } finally {
       setAuthHydrated(true);
     }
@@ -131,17 +102,17 @@ export function AppShell() {
       .catch(() => {});
   }, []);
 
-  // Load PHR data & Audit logs from Supabase
   useEffect(() => {
     let active = true;
     fetch("/api/phr")
       .then((res) => res.json())
       .then((data) => {
         if (!active) return;
-        if (data.patient) setPatient(data.patient);
-        if (Array.isArray(data.entries)) setEntries(data.entries);
-        if (Array.isArray(data.dependentEntries)) setDependentEntries(data.dependentEntries);
-        if (Array.isArray(data.labReports)) setLabReports(data.labReports);
+        if (Array.isArray(data.patients) && data.patients.length > 0) {
+          setPatients(data.patients);
+        }
+        if (data.entriesByPatient) setEntriesByPatient(data.entriesByPatient);
+        if (data.labsByPatient) setLabsByPatient(data.labsByPatient);
         setDataSource(data.source === "supabase" ? "supabase" : "mock");
       })
       .catch(() => {
@@ -149,11 +120,20 @@ export function AppShell() {
       });
 
     fetchAuditLogs();
-
     return () => {
       active = false;
     };
   }, [fetchAuditLogs]);
+
+  const primaryPatient = patients.find((p) => p.id === "PAT-0841") ?? patients[0];
+  const primaryEntries = entriesByPatient[primaryPatient.id] ?? [];
+  const primaryLabs = labsByPatient[primaryPatient.id] ?? [];
+  const primaryRedFlags = useMemo(() => detectRedFlags(primaryEntries), [primaryEntries]);
+
+  const caregiverDependents = useMemo(
+    () => patients.filter((p) => p.caregiverManaged),
+    [patients]
+  );
 
   const recordAudit = useCallback(
     (
@@ -163,7 +143,7 @@ export function AppShell() {
       overrideActor?: { role: AuthRole; name: string }
     ) => {
       const actorRole = overrideActor?.role ?? session?.role ?? "patient";
-      const actorName = overrideActor?.name ?? session?.name ?? patient.fullName;
+      const actorName = overrideActor?.name ?? session?.name ?? primaryPatient.fullName;
       const newLog: AuditLogEntry = {
         id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         actorRole,
@@ -180,7 +160,7 @@ export function AppShell() {
         body: JSON.stringify({ log: newLog }),
       }).catch(() => {});
     },
-    [session, patient.fullName]
+    [session, primaryPatient.fullName]
   );
 
   const handleLogin = (nextSession: AuthSession) => {
@@ -190,62 +170,61 @@ export function AppShell() {
     try {
       window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
     } catch {
-      // Ignore storage errors
+      // ignore
     }
     recordAudit(
       "USER_LOGIN",
       `Role: ${nextSession.role}`,
-      `เข้าสู่ระบบด้วยบัญชี ${nextSession.identifier} (${nextSession.departmentOrRelation})`,
+      `เข้าสู่ระบบด้วยบัญชี ${nextSession.identifier}`,
       { role: nextSession.role, name: nextSession.name }
     );
   };
 
   const handleLogout = () => {
     if (session) {
-      recordAudit(
-        "USER_LOGOUT",
-        `Role: ${session.role}`,
-        `ออกจากระบบจากบัญชี ${session.identifier}`
-      );
+      recordAudit("USER_LOGOUT", `Role: ${session.role}`, `ออกจากระบบ`);
     }
     setSession(null);
     setMobileMenuOpen(false);
     try {
       window.localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
-      // Ignore storage errors
+      // ignore
     }
   };
 
-  const redFlags = useMemo(() => detectRedFlags(entries), [entries]);
-
-  const handleAddEntry = (entry: DiaryEntry) => {
-    setEntries((prev) => [entry, ...prev]);
+  const handleAddPatientEntry = (patientId: string, entry: DiaryEntry) => {
+    setEntriesByPatient((prev) => ({
+      ...prev,
+      [patientId]: [entry, ...(prev[patientId] ?? [])],
+    }));
     fetch("/api/entries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entry, target: "primary" }),
+      body: JSON.stringify({ entry, patientId }),
     }).catch(() => {});
+    const targetPatient = patients.find((p) => p.id === patientId);
     recordAudit(
-      "DIARY_ENTRY_CREATE",
-      entry.title,
-      `บันทึกอาการระดับ ${entry.severity}/5 (สิทธิ์แพทย์: ${entry.visibleToDoctor ? "เปิด" : "ซ่อน"})`
+      entry.recordedBy === "caregiver" ? "CAREGIVER_LOG_CREATE" : "DIARY_ENTRY_CREATE",
+      targetPatient ? `${targetPatient.fullName}` : patientId,
+      entry.title
     );
   };
 
   const handleToggleVisibility = (id: string) => {
     let nextVisible = true;
-    let entryTitle = id;
-    setEntries((prev) =>
-      prev.map((e) => {
+    let title = id;
+    setEntriesByPatient((prev) => ({
+      ...prev,
+      [primaryPatient.id]: (prev[primaryPatient.id] ?? []).map((e) => {
         if (e.id === id) {
           nextVisible = !e.visibleToDoctor;
-          entryTitle = e.title;
+          title = e.title;
           return { ...e, visibleToDoctor: nextVisible };
         }
         return e;
-      })
-    );
+      }),
+    }));
     fetch("/api/entries", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -253,58 +232,28 @@ export function AppShell() {
     }).catch(() => {});
     recordAudit(
       "PDPA_VISIBILITY_UPDATE",
-      entryTitle,
-      nextVisible ? "เปิดสิทธิ์ให้แพทย์มองเห็นรายการนี้" : "ซ่อนรายการนี้จากหน้าแพทย์ตามสิทธิ์ PDPA"
+      title,
+      nextVisible ? "เปิดสิทธิ์ให้แพทย์เห็น" : "ซ่อนจากแพทย์"
     );
   };
 
   const handleAddLabReport = (report: LabReport) => {
-    setLabReports((prev) => [report, ...prev]);
+    setLabsByPatient((prev) => ({
+      ...prev,
+      [primaryPatient.id]: [report, ...(prev[primaryPatient.id] ?? [])],
+    }));
     fetch("/api/labs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ report }),
+      body: JSON.stringify({ report, patientId: primaryPatient.id }),
     }).catch(() => {});
-    recordAudit(
-      "LAB_REPORT_SCAN",
-      report.title,
-      `สแกนและบันทึกใบผลตรวจจาก ${report.hospital} (${report.metrics.length} รายการ)`
-    );
+    recordAudit("LAB_REPORT_SCAN", report.title, `บันทึกใบผลตรวจจาก ${report.hospital}`);
   };
 
-  const handleAddDependentEntry = (entry: DiaryEntry) => {
-    setDependentEntries((prev) => [entry, ...prev]);
-    fetch("/api/entries", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entry, target: "dependent" }),
-    }).catch(() => {});
-    recordAudit(
-      "CAREGIVER_LOG_CREATE",
-      entry.title,
-      "ผู้ดูแลบันทึกอาการแทนผู้ป่วยสูงอายุ (HN ML-2026-0219)"
-    );
-  };
-
-  const openPdpaDialog = () => {
-    pdpaDialogRef.current?.showModal();
-  };
-
-  const closePdpaDialog = () => {
-    pdpaDialogRef.current?.close();
-  };
-
-  const handleSelectRole = (nextRole: UserRole) => {
-    setRole(nextRole);
-    setMobileMenuOpen(false);
-  };
-
-  // Show nothing briefly while checking localStorage to avoid flash
   if (!authHydrated) {
     return <div className="min-h-screen bg-[var(--bg-page)]" />;
   }
 
-  // Gate behind Login screen on first visit or after logout
   if (!session) {
     return <LoginView onLogin={handleLogin} />;
   }
@@ -312,71 +261,51 @@ export function AppShell() {
   const allowedNavItems = ALL_NAV_ITEMS.filter((item) =>
     item.allowedFor.includes(session.role)
   );
-  const visibleEntriesCount = entries.filter((e) => e.visibleToDoctor).length;
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       {/* Mobile Header */}
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] px-4 lg:hidden">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
             ML
           </span>
-          <span className="text-base font-medium tracking-tight text-[var(--text-primary)]">
-            MedLine
-          </span>
+          <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
         </div>
         <button
           type="button"
           aria-label="เปิดเมนู"
           onClick={() => setMobileMenuOpen((v) => !v)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)]"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)]"
         >
-          {mobileMenuOpen ? (
-            <X size={18} strokeWidth={1.5} />
-          ) : (
-            <Menu size={18} strokeWidth={1.5} />
-          )}
+          {mobileMenuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
         </button>
       </header>
 
-      {/* Sidebar (256px desktop, collapsible on mobile) */}
+      {/* Clean Quiet Sidebar */}
       <aside
         className={`no-print ${
           mobileMenuOpen ? "flex" : "hidden"
-        } fixed inset-x-0 top-14 bottom-0 z-20 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0`}
+        } fixed inset-x-0 top-14 bottom-0 z-20 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0`}
       >
         <div>
-          {/* Brand Wordmark */}
           <div className="hidden items-center gap-2.5 px-2 py-1 lg:flex">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
               ML
             </span>
-            <div>
-              <p className="text-base font-medium leading-none text-[var(--text-primary)]">
-                MedLine
-              </p>
-              <p className="mt-1 font-mono text-[11px] leading-none text-[var(--text-muted)]">
-                Personal Health Record
-              </p>
-            </div>
+            <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
           </div>
 
-          {/* Logged-in Account Pill */}
-          <div className="mt-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 lg:mt-5">
-            <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+          <div className="mt-2 px-2 py-2 lg:mt-4">
+            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
               {session.name}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+            <p className="truncate text-xs text-[var(--text-muted)]">
               {session.departmentOrRelation}
             </p>
           </div>
 
-          {/* Role-Scoped Navigation */}
-          <nav aria-label="เมนูตามสิทธิ์ผู้ใช้งาน" className="mt-5">
-            <p className="px-2 pb-2 text-xs text-[var(--text-muted)]">
-              {session.role === "admin" ? "เมนูตรวจสอบทั้งหมด (Admin)" : "เมนูผู้ใช้งาน"}
-            </p>
+          <nav aria-label="เมนูหลัก" className="mt-4">
             <ul className="space-y-1">
               {allowedNavItems.map((item) => {
                 const Icon = item.icon;
@@ -385,84 +314,51 @@ export function AppShell() {
                   <li key={item.id}>
                     <button
                       type="button"
-                      onClick={() => handleSelectRole(item.id)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 ${
+                      onClick={() => {
+                        setRole(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
                         active
-                          ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--border-hairline)]"
+                          ? "bg-[var(--bg-card)] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--border-hairline)]"
                           : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                        <Icon
-                          size={16}
-                          strokeWidth={1.5}
-                          className={
-                            active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
-                          }
-                        />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium leading-tight">
-                          {item.label}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-[var(--text-muted)]">
-                          {item.desc}
-                        </span>
-                      </span>
+                      <Icon
+                        size={16}
+                        strokeWidth={1.5}
+                        className={active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
           </nav>
-
-          {/* Active Red Flag Quick Indicator */}
-          {redFlags.length > 0 && (
-            <div className="mt-5 rounded-xl border border-[rgba(220,38,38,0.2)] bg-[var(--bg-card)] p-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[var(--critical)]" />
-                <span className="text-xs font-medium text-[var(--critical)]">
-                  พบอาการเสี่ยง {redFlags.length} รายการ
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                {redFlags[0].title}
-              </p>
-            </div>
-          )}
         </div>
 
-        {/* Bottom PDPA + Database + Logout */}
-        <div className="mt-6 space-y-2 border-t border-[var(--border-hairline)] pt-4 pb-10 lg:pb-10">
+        {/* Clean Footer */}
+        <div className="space-y-2 border-t border-[var(--border-hairline)] pt-4 pb-10">
           <button
             type="button"
-            onClick={openPdpaDialog}
-            className="flex w-full items-center justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-2 text-left transition-colors duration-150 hover:bg-[var(--bg-page)]"
+            onClick={() => pdpaDialogRef.current?.showModal()}
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
           >
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={15} strokeWidth={1.5} className="text-[var(--accent)]" />
-              <div>
-                <p className="text-xs font-medium text-[var(--text-primary)]">
-                  PDPA Consent
-                </p>
-                <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                  เปิด {visibleEntriesCount}/{entries.length} รายการ
-                </p>
-              </div>
-            </div>
-            <span className="text-xs text-[var(--accent)]">ตั้งค่า</span>
+            <ShieldCheck size={15} strokeWidth={1.5} className="text-[var(--accent)]" />
+            <span>ตั้งค่า PDPA</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
           >
-            <LogOut size={14} strokeWidth={1.5} />
-            <span>ออกจากระบบ / สลับบทบาท</span>
+            <LogOut size={15} strokeWidth={1.5} />
+            <span>ออกจากระบบ</span>
           </button>
 
-          <div className="flex items-center gap-1.5 px-1 pt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 px-2.5 pt-1 font-mono text-[11px] text-[var(--text-muted)]">
             <Database
               size={12}
               strokeWidth={1.5}
@@ -470,27 +366,19 @@ export function AppShell() {
                 dataSource === "supabase" ? "text-[var(--positive)]" : "text-[var(--text-muted)]"
               }
             />
-            <span>
-              {dataSource === "supabase"
-                ? "Supabase Connected"
-                : dataSource === "loading"
-                ? "Syncing..."
-                : "Local Mock Mode"}
-            </span>
+            <span>{dataSource === "supabase" ? "Supabase" : "Local Mock"}</span>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Fluid Area */}
+      {/* Main Content */}
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="mx-auto max-w-[1280px]">
+        <div className="mx-auto max-w-[1200px]">
           {role === "admin" && (
             <AdminView
-              patient={patient}
-              entries={entries}
-              dependentEntries={dependentEntries}
-              labReports={labReports}
-              redFlags={redFlags}
+              patients={patients}
+              entriesByPatient={entriesByPatient}
+              labsByPatient={labsByPatient}
               auditLogs={auditLogs}
               dataSource={dataSource}
               onRefreshAudit={fetchAuditLogs}
@@ -501,13 +389,13 @@ export function AppShell() {
             <PatientView
               activeTab={patientTab}
               onChangeTab={setPatientTab}
-              patient={patient}
-              entries={entries}
-              labReports={labReports}
-              redFlags={redFlags}
+              patient={primaryPatient}
+              entries={primaryEntries}
+              labReports={primaryLabs}
+              redFlags={primaryRedFlags}
               reminderEnabled={reminderEnabled}
               onToggleReminder={() => setReminderEnabled((v) => !v)}
-              onAddEntry={handleAddEntry}
+              onAddEntry={(entry) => handleAddPatientEntry(primaryPatient.id, entry)}
               onToggleVisibility={handleToggleVisibility}
               onAddLabReport={handleAddLabReport}
               onOpenDoctorA4={() =>
@@ -519,32 +407,38 @@ export function AppShell() {
 
           {role === "doctor" && (
             <DoctorView
-              patient={patient}
-              entries={entries}
-              labReports={labReports}
-              redFlags={redFlags}
+              patients={patients}
+              entriesByPatient={entriesByPatient}
+              labsByPatient={labsByPatient}
+              selectedPatientId={selectedDoctorPatientId}
+              onSelectPatient={(pid) => {
+                setSelectedDoctorPatientId(pid);
+                const p = patients.find((x) => x.id === pid);
+                if (p) {
+                  recordAudit("DOCTOR_PATIENT_SELECT", p.fullName, `เปิดดูประวัติ ${p.hn}`);
+                }
+              }}
             />
           )}
 
           {role === "caregiver" && (
             <CaregiverView
-              entries={dependentEntries}
-              onAddDependentEntry={handleAddDependentEntry}
+              dependents={caregiverDependents.length > 0 ? caregiverDependents : patients.slice(1, 4)}
+              entriesByPatient={entriesByPatient}
+              selectedDependentId={selectedDependentId}
+              onSelectDependent={setSelectedDependentId}
+              onAddDependentEntry={handleAddPatientEntry}
             />
           )}
 
           {role === "nfc" && (
             <NfcSecurityView
-              patient={patient}
-              entries={entries}
-              redFlags={redFlags}
-              onOpenPdpaModal={openPdpaDialog}
+              patient={primaryPatient}
+              entries={primaryEntries}
+              redFlags={primaryRedFlags}
+              onOpenPdpaModal={() => pdpaDialogRef.current?.showModal()}
               onOpenDoctorA4={() => {
-                recordAudit(
-                  "NFC_UNLOCK_A4",
-                  `HN ${patient.hn}`,
-                  "ปลดล็อก NFC สำเร็จและเปิดดูเอกสารสรุป A4"
-                );
+                recordAudit("NFC_UNLOCK_A4", primaryPatient.hn, "ปลดล็อก NFC สำเร็จ");
                 setRole("doctor");
               }}
             />
@@ -556,69 +450,57 @@ export function AppShell() {
       <dialog ref={pdpaDialogRef} aria-labelledby="pdpa-dialog-title">
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck size={18} strokeWidth={1.5} className="text-[var(--accent)]" />
-              <h1
-                id="pdpa-dialog-title"
-                className="text-base font-medium text-[var(--text-primary)]"
-              >
-                ข้อตกลงการคุ้มครองข้อมูลส่วนบุคคล (PDPA)
-              </h1>
-            </div>
+            <h1 id="pdpa-dialog-title" className="text-base font-medium text-[var(--text-primary)]">
+              ข้อตกลงคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            </h1>
             <button
               type="button"
-              onClick={closePdpaDialog}
-              aria-label="ปิดหน้าต่าง"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+              onClick={() => pdpaDialogRef.current?.close()}
+              aria-label="ปิด"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)]"
             >
               <X size={16} strokeWidth={1.5} />
             </button>
           </div>
 
-          <div className="mt-4 space-y-3 text-sm text-[var(--text-secondary)] leading-relaxed">
-            <p>
-              ข้อมูลสุขภาพทั้งหมดใน MedLine จัดเก็บภายใต้การควบคุมของผู้ป่วยโดยตรง
-              สถานพยาบาลไม่ได้แชร์ข้อมูลระหว่างกันโดยพลการ แต่ผู้ป่วยเป็นผู้นำส่งข้อมูลด้วยตนเองเมื่อเข้ารับการรักษา
-            </p>
-            <ul className="space-y-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3.5 text-xs text-[var(--text-primary)]">
-              <li>• ผู้ป่วยสามารถกดเปิดหรือซ่อนบันทึกแต่ละรายการก่อนยื่นให้แพทย์ได้ตลอดเวลา</li>
-              <li>• การแตะ NFC ต้องยืนยันด้วย PIN 4 หลักหรือ Pattern 3×3 ทุกครั้ง</li>
-              <li>
-                • กรณีฉุกเฉินที่ผู้ป่วยหมดสติ การสแกนลายนิ้วมือสำรองจะเปิดเฉพาะหมู่เลือด ประวัติแพ้ยา โรคประจำตัว และเบอร์ติดต่อฉุกเฉิน
-              </li>
-            </ul>
-          </div>
+          <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+            ผู้ป่วยเป็นเจ้าของข้อมูลและควบคุมการเปิดเผยรายรายการด้วยตนเอง การเข้าถึงผ่าน NFC ต้องยืนยันรหัส PIN / Pattern หรือลายนิ้วมือฉุกเฉินทุกครั้ง
+          </p>
 
           <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
             <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--text-primary)]">
               <input
                 type="checkbox"
-                checked={patient.pdpaConsentAccepted}
+                checked={primaryPatient.pdpaConsentAccepted}
                 onChange={(e) => {
                   const accepted = e.target.checked;
-                  setPatient((prev) => ({
-                    ...prev,
-                    pdpaConsentAccepted: accepted,
-                  }));
+                  setPatients((prev) =>
+                    prev.map((p) =>
+                      p.id === primaryPatient.id ? { ...p, pdpaConsentAccepted: accepted } : p
+                    )
+                  );
                   fetch("/api/phr", {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ pdpaConsentAccepted: accepted }),
+                    body: JSON.stringify({
+                      patientId: primaryPatient.id,
+                      pdpaConsentAccepted: accepted,
+                    }),
                   }).catch(() => {});
                   recordAudit(
                     "PDPA_CONSENT_CHANGE",
-                    `HN ${patient.hn}`,
-                    accepted ? "ยืนยันความยินยอม PDPA" : "เพิกถอนความยินยอม PDPA"
+                    primaryPatient.hn,
+                    accepted ? "ยืนยัน PDPA Consent" : "เพิกถอน PDPA Consent"
                   );
                 }}
                 className="h-4 w-4 accent-[var(--accent)]"
               />
-              <span>ยินยอมให้จัดเก็บและสรุปข้อมูลด้วย AI (ยืนยันเมื่อ {patient.pdpaConsentDate})</span>
+              <span>ยินยอมให้จัดเก็บและสรุปข้อมูลด้วย AI</span>
             </label>
 
             <button
               type="button"
-              onClick={closePdpaDialog}
+              onClick={() => pdpaDialogRef.current?.close()}
               className="inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
             >
               ตกลง

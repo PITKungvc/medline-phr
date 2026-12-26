@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
 import {
-  CAREGIVER_DEPENDENT,
-  INITIAL_DEPENDENT_ENTRIES,
-  INITIAL_DIARY_ENTRIES,
-  INITIAL_LAB_REPORTS,
-  INITIAL_PATIENT,
+  INITIAL_ENTRIES_BY_PATIENT,
+  INITIAL_LABS_BY_PATIENT,
+  INITIAL_PATIENTS,
 } from "@/lib/mock-data";
 import type { DiaryEntry, LabReport, PatientProfile } from "@/lib/types";
 
-const PRIMARY_PATIENT_ID = INITIAL_PATIENT.id;
-const DEPENDENT_PATIENT_ID = "PAT-0219";
-
 function mapPatientRow(row: Record<string, unknown>): PatientProfile {
+  const meta = INITIAL_PATIENTS.find((p) => p.id === String(row.id));
   return {
     id: String(row.id),
     hn: String(row.hn),
@@ -31,6 +27,10 @@ function mapPatientRow(row: Record<string, unknown>): PatientProfile {
     },
     pdpaConsentAccepted: Boolean(row.pdpa_consent_accepted),
     pdpaConsentDate: String(row.pdpa_consent_date),
+    caregiverManaged: meta?.caregiverManaged,
+    caregiverRelation: meta?.caregiverRelation,
+    primaryHospital: meta?.primaryHospital,
+    latestVitalNote: meta?.latestVitalNote,
   };
 }
 
@@ -68,46 +68,45 @@ export async function GET() {
   if (!supabase) {
     return NextResponse.json({
       source: "mock",
-      patient: INITIAL_PATIENT,
-      entries: INITIAL_DIARY_ENTRIES,
-      dependentEntries: INITIAL_DEPENDENT_ENTRIES,
-      labReports: INITIAL_LAB_REPORTS,
+      patients: INITIAL_PATIENTS,
+      entriesByPatient: INITIAL_ENTRIES_BY_PATIENT,
+      labsByPatient: INITIAL_LABS_BY_PATIENT,
     });
   }
 
   try {
-    // 1. Check / seed primary patient
-    const { data: patientRows, error: pErr } = await supabase
+    const { data: existingPatients, error: pErr } = await supabase
       .from("patients")
-      .select("*")
-      .eq("id", PRIMARY_PATIENT_ID)
-      .limit(1);
+      .select("*");
 
     if (pErr) throw pErr;
 
-    let patient = INITIAL_PATIENT;
-    if (!patientRows || patientRows.length === 0) {
-      await supabase.from("patients").upsert({
-        id: INITIAL_PATIENT.id,
-        hn: INITIAL_PATIENT.hn,
-        full_name: INITIAL_PATIENT.fullName,
-        age: INITIAL_PATIENT.age,
-        gender: INITIAL_PATIENT.gender,
-        blood_type: INITIAL_PATIENT.bloodType,
-        weight_kg: INITIAL_PATIENT.weightKg,
-        height_cm: INITIAL_PATIENT.heightCm,
-        allergies: INITIAL_PATIENT.allergies,
-        chronic_conditions: INITIAL_PATIENT.chronicConditions,
-        emergency_contact: INITIAL_PATIENT.emergencyContact,
-        pdpa_consent_accepted: INITIAL_PATIENT.pdpaConsentAccepted,
-        pdpa_consent_date: INITIAL_PATIENT.pdpaConsentDate,
-      });
+    const existingIds = new Set((existingPatients ?? []).map((p) => String(p.id)));
+    const missingPatients = INITIAL_PATIENTS.filter((p) => !existingIds.has(p.id));
 
-      // Seed initial diary entries & dependent entries
-      const seedEntries = [
-        ...INITIAL_DIARY_ENTRIES.map((e, i) => ({
+    if (missingPatients.length > 0) {
+      await supabase.from("patients").upsert(
+        missingPatients.map((p) => ({
+          id: p.id,
+          hn: p.hn,
+          full_name: p.fullName,
+          age: p.age,
+          gender: p.gender,
+          blood_type: p.bloodType,
+          weight_kg: p.weightKg,
+          height_cm: p.heightCm,
+          allergies: p.allergies,
+          chronic_conditions: p.chronicConditions,
+          emergency_contact: p.emergencyContact,
+          pdpa_consent_accepted: p.pdpaConsentAccepted,
+          pdpa_consent_date: p.pdpaConsentDate,
+        }))
+      );
+
+      const seedEntries = missingPatients.flatMap((p) =>
+        (INITIAL_ENTRIES_BY_PATIENT[p.id] ?? []).map((e, i) => ({
           id: e.id,
-          patient_id: PRIMARY_PATIENT_ID,
+          patient_id: p.id,
           date: e.date,
           time: e.time,
           category: e.category,
@@ -120,30 +119,16 @@ export async function GET() {
           recorded_by: e.recordedBy,
           is_red_flag: Boolean(e.isRedFlag),
           created_at: new Date(Date.now() - i * 60_000).toISOString(),
-        })),
-        ...INITIAL_DEPENDENT_ENTRIES.map((e, i) => ({
-          id: e.id,
-          patient_id: DEPENDENT_PATIENT_ID,
-          date: e.date,
-          time: e.time,
-          category: e.category,
-          title: e.title,
-          raw_note: e.rawNote,
-          clinical_summary: e.clinicalSummary,
-          severity: e.severity,
-          tags: e.tags,
-          visible_to_doctor: e.visibleToDoctor,
-          recorded_by: e.recordedBy,
-          is_red_flag: Boolean(e.isRedFlag),
-          created_at: new Date(Date.now() - i * 60_000).toISOString(),
-        })),
-      ];
-      await supabase.from("diary_entries").upsert(seedEntries);
+        }))
+      );
+      if (seedEntries.length > 0) {
+        await supabase.from("diary_entries").upsert(seedEntries);
+      }
 
-      await supabase.from("lab_reports").upsert(
-        INITIAL_LAB_REPORTS.map((lab) => ({
+      const seedLabs = missingPatients.flatMap((p) =>
+        (INITIAL_LABS_BY_PATIENT[p.id] ?? []).map((lab) => ({
           id: lab.id,
-          patient_id: PRIMARY_PATIENT_ID,
+          patient_id: p.id,
           title: lab.title,
           hospital: lab.hospital,
           date: lab.date,
@@ -152,57 +137,63 @@ export async function GET() {
           visible_to_doctor: lab.visibleToDoctor,
         }))
       );
-    } else {
-      patient = mapPatientRow(patientRows[0]);
+      if (seedLabs.length > 0) {
+        await supabase.from("lab_reports").upsert(seedLabs);
+      }
     }
 
-    // 2. Fetch live records
-    const [{ data: entryRows }, { data: depRows }, { data: labRows }] =
+    const [{ data: allPatients }, { data: allEntries }, { data: allLabs }] =
       await Promise.all([
-        supabase
-          .from("diary_entries")
-          .select("*")
-          .eq("patient_id", PRIMARY_PATIENT_ID)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("diary_entries")
-          .select("*")
-          .eq("patient_id", DEPENDENT_PATIENT_ID)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("lab_reports")
-          .select("*")
-          .eq("patient_id", PRIMARY_PATIENT_ID)
-          .order("created_at", { ascending: false }),
+        supabase.from("patients").select("*").order("id", { ascending: true }),
+        supabase.from("diary_entries").select("*").order("created_at", { ascending: false }),
+        supabase.from("lab_reports").select("*").order("created_at", { ascending: false }),
       ]);
+
+    const patients = (allPatients ?? []).map(mapPatientRow);
+    // Keep canonical order with PAT-0841 first
+    const orderMap = new Map(INITIAL_PATIENTS.map((p, idx) => [p.id, idx]));
+    patients.sort((a, b) => (orderMap.get(a.id) ?? 99) - (orderMap.get(b.id) ?? 99));
+
+    const entriesByPatient: Record<string, DiaryEntry[]> = {};
+    const labsByPatient: Record<string, LabReport[]> = {};
+    for (const p of patients) {
+      entriesByPatient[p.id] = [];
+      labsByPatient[p.id] = [];
+    }
+
+    for (const row of allEntries ?? []) {
+      const pid = String(row.patient_id);
+      if (!entriesByPatient[pid]) entriesByPatient[pid] = [];
+      entriesByPatient[pid].push(mapDiaryRow(row));
+    }
+
+    for (const row of allLabs ?? []) {
+      const pid = String(row.patient_id);
+      if (!labsByPatient[pid]) labsByPatient[pid] = [];
+      labsByPatient[pid].push(mapLabRow(row));
+    }
 
     return NextResponse.json({
       source: "supabase",
-      patient,
-      dependentName: CAREGIVER_DEPENDENT.fullName,
-      entries: (entryRows ?? []).map(mapDiaryRow),
-      dependentEntries: (depRows ?? []).map(mapDiaryRow),
-      labReports: (labRows ?? []).map(mapLabRow),
+      patients,
+      entriesByPatient,
+      labsByPatient,
     });
   } catch (err) {
     console.error("Supabase GET /api/phr error:", err);
-    return NextResponse.json(
-      {
-        source: "mock-fallback",
-        error: err instanceof Error ? err.message : "Database error",
-        patient: INITIAL_PATIENT,
-        entries: INITIAL_DIARY_ENTRIES,
-        dependentEntries: INITIAL_DEPENDENT_ENTRIES,
-        labReports: INITIAL_LAB_REPORTS,
-      },
-      { status: 200 }
-    );
+    return NextResponse.json({
+      source: "mock-fallback",
+      patients: INITIAL_PATIENTS,
+      entriesByPatient: INITIAL_ENTRIES_BY_PATIENT,
+      labsByPatient: INITIAL_LABS_BY_PATIENT,
+    });
   }
 }
 
 export async function PATCH(request: Request) {
   const supabase = getSupabaseClient();
   const body = (await request.json()) as {
+    patientId?: string;
     pdpaConsentAccepted?: boolean;
   };
 
@@ -216,7 +207,7 @@ export async function PATCH(request: Request) {
       pdpa_consent_accepted: Boolean(body.pdpaConsentAccepted),
       updated_at: new Date().toISOString(),
     })
-    .eq("id", PRIMARY_PATIENT_ID);
+    .eq("id", body.patientId ?? "PAT-0841");
 
   if (error) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });

@@ -7,20 +7,17 @@ import {
   Bell,
   Calendar,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Eye,
   EyeOff,
   FileSearch,
   FileText,
-  HeartPulse,
-  Moon,
   Plus,
   ScanLine,
-  ShieldCheck,
   Stethoscope,
-  Thermometer,
   Upload,
-  Footprints,
 } from "lucide-react";
 import type {
   DiaryCategory,
@@ -56,7 +53,7 @@ interface PatientViewProps {
 }
 
 const SEVERITY_DOT: Record<number, string> = {
-  1: "bg-[#6c767c]",
+  1: "bg-[#9ca3af]",
   2: "bg-[#0f766e]",
   3: "bg-[#b45309]",
   4: "bg-[#dc2626]",
@@ -78,15 +75,14 @@ export function PatientView({
   onOpenDoctorA4,
   onOpenNfc,
 }: PatientViewProps) {
-  // Diary form state
   const [category, setCategory] = useState<DiaryCategory>("symptom");
   const [title, setTitle] = useState("");
   const [rawNote, setRawNote] = useState("");
   const [severity, setSeverity] = useState<1 | 2 | 3 | 4 | 5>(2);
   const [visibleToDoctor, setVisibleToDoctor] = useState(true);
   const [justSaved, setJustSaved] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(entries[0]?.id ?? null);
 
-  // Lab scanner state
   const [scanningIndex, setScanningIndex] = useState<number | null>(null);
   const [scannedPreview, setScannedPreview] = useState<Omit<
     LabReport,
@@ -132,19 +128,18 @@ export function PatientView({
     };
 
     onAddEntry(newEntry);
+    setExpandedId(newEntry.id);
     setTitle("");
     setRawNote("");
     setSeverity(2);
     setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 2400);
+    setTimeout(() => setJustSaved(false), 2000);
   };
 
   const applyRedFlagPreset = () => {
     setCategory("symptom");
     setTitle("มีไข้สูง 38.8°C หัวใจเต้นเร็วและหายใจหอบ");
-    setRawNote(
-      "เริ่มตัวร้อนหนาวสั่นช่วงบ่าย วัดชีพจรจากนาฬิกาได้ 116 bpm รู้สึกเหนื่อยหอบเวลาเดินขึ้นห้อง"
-    );
+    setRawNote("ตัวร้อนหนาวสั่น ชีพจร 116 bpm และหอบเหนื่อยเวลาเดิน");
     setSeverity(4);
     setVisibleToDoctor(true);
   };
@@ -155,7 +150,7 @@ export function PatientView({
     setTimeout(() => {
       setScanningIndex(null);
       setScannedPreview(SAMPLE_SCANNABLE_LABS[sampleIdx]);
-    }, 900);
+    }, 800);
   };
 
   const handleConfirmLabSave = () => {
@@ -169,54 +164,47 @@ export function PatientView({
   };
 
   const visibleEntries = entries.filter((e) => e.visibleToDoctor);
-  const hiddenCount = entries.length - visibleEntries.length;
-
-  // Latest passive vitals
   const latestVital = PASSIVE_VITALS_7D[PASSIVE_VITALS_7D.length - 1];
-  const prevVital = PASSIVE_VITALS_7D[PASSIVE_VITALS_7D.length - 2];
 
   return (
     <div className="space-y-6">
-      {/* Page Header & Sub-tabs */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Clean Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
-            HN {patient.hn} · {patient.fullName}
-          </p>
-          <h1 className="mt-1 text-2xl font-medium tracking-tight text-[var(--text-primary)]">
-            {activeTab === "diary" && "บันทึกสุขภาพและไทม์ไลน์"}
-            {activeTab === "scanner" && "สแกนใบผลตรวจทางห้องปฏิบัติการ"}
-            {activeTab === "profile" && "ประวัติส่วนตัวและข้อมูลสมาร์ทวอทช์"}
-            {activeTab === "medical-mode" && "Medical Mode สำหรับพบแพทย์"}
+          <h1 className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">
+            {patient.fullName}
           </h1>
+          <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+            HN {patient.hn} · หมู่เลือด {patient.bloodType}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleReminder}
-            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150 ${
+            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-xs transition-colors duration-150 ${
               reminderEnabled
                 ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
             }`}
           >
-            <Bell size={16} strokeWidth={1.5} />
-            <span>{reminderEnabled ? "เตือนบันทึก 20:00 น." : "ปิดการแจ้งเตือน"}</span>
+            <Bell size={15} strokeWidth={1.5} />
+            <span>{reminderEnabled ? "เตือน 20:00 น." : "ปิดแจ้งเตือน"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onChangeTab("medical-mode")}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
             <Stethoscope size={16} strokeWidth={1.5} />
-            <span>เปิด Medical Mode</span>
+            <span>Medical Mode</span>
           </button>
         </div>
       </div>
 
-      {/* Sub-navigation bar */}
+      {/* Sub-tabs */}
       <div
         role="tablist"
         aria-label="หมวดหมู่ผู้ป่วย"
@@ -224,9 +212,9 @@ export function PatientView({
       >
         {(
           [
-            { id: "diary", label: "บันทึกประจำวันและไทม์ไลน์", icon: Clock },
-            { id: "scanner", label: "สแกนใบผลตรวจ (AI)", icon: ScanLine },
-            { id: "profile", label: "ประวัติและสมาร์ทวอทช์", icon: Activity },
+            { id: "diary", label: "บันทึกประจำวัน", icon: Clock },
+            { id: "scanner", label: "สแกนผลตรวจ", icon: ScanLine },
+            { id: "profile", label: "ประวัติ & สมาร์ทวอทช์", icon: Activity },
             { id: "medical-mode", label: "Medical Mode", icon: FileText },
           ] as const
         ).map((tab) => {
@@ -239,14 +227,14 @@ export function PatientView({
               role="tab"
               aria-selected={active}
               onClick={() => onChangeTab(tab.id)}
-              className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm transition-colors duration-150 ${
+              className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm transition-colors duration-150 ${
                 active
                   ? "bg-[var(--bg-card)] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--border-hairline)]"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
               }`}
             >
               <Icon
-                size={16}
+                size={15}
                 strokeWidth={1.5}
                 className={active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
               />
@@ -256,94 +244,77 @@ export function PatientView({
         })}
       </div>
 
-      {/* Red Flag Detection Banner (shown when active) */}
+      {/* Compact Red Flag Banner */}
       {redFlags.length > 0 && (
-        <section
-          aria-label="การแจ้งเตือนอาการเสี่ยง"
-          className="rounded-xl border border-[rgba(220,38,38,0.22)] bg-[var(--critical-soft)] p-4"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-start gap-3">
-              <AlertTriangle
-                size={18}
-                strokeWidth={1.5}
-                className="mt-0.5 shrink-0 text-[var(--critical)]"
-              />
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-[var(--critical)]">
-                  Red Flag Detection · {redFlags[0].title}
-                </p>
-                <p className="text-sm text-[var(--text-primary)] leading-relaxed">
-                  {redFlags[0].reason} — {redFlags[0].recommendation}
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  ระบบคัดกรองเบื้องต้นด้วย AI เท่านั้น ไม่ใช่การวินิจฉัยโรคทดแทนแพทย์
-                </p>
-              </div>
+        <div className="flex flex-col gap-3 rounded-xl border border-[rgba(220,38,38,0.22)] bg-[var(--critical-soft)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              size={18}
+              strokeWidth={1.5}
+              className="mt-0.5 shrink-0 text-[var(--critical)]"
+            />
+            <div>
+              <p className="text-sm font-medium text-[var(--critical)]">
+                ควรพบแพทย์ · {redFlags[0].title}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {redFlags[0].reason} (คัดกรองเบื้องต้นโดย AI ไม่ใช่การวินิจฉัยโรค)
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={onOpenDoctorA4}
-              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[rgba(220,38,38,0.25)] bg-[var(--bg-card)] px-3 text-sm font-medium text-[var(--critical)] transition-colors duration-150 hover:bg-[#fef2f2]"
-            >
-              <FileText size={16} strokeWidth={1.5} />
-              <span>เตรียมใบสรุปพบแพทย์</span>
-            </button>
           </div>
-        </section>
+          <button
+            type="button"
+            onClick={onOpenDoctorA4}
+            className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[rgba(220,38,38,0.25)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--critical)] hover:bg-[#fef2f2]"
+          >
+            เตรียมใบสรุปพบแพทย์
+          </button>
+        </div>
       )}
 
-      {/* TAB 1: DIARY & TIMELINE */}
+      {/* TAB 1: DIARY & CLEAN EXPANDABLE TIMELINE */}
       {activeTab === "diary" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Diary Entry Composer */}
+          {/* Left: Clean Composer */}
           <section className="lg:col-span-5">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-medium text-[var(--text-primary)]">
-                  บันทึกอาการประจำวัน
+                  บันทึกอาการวันนี้
                 </h2>
                 <button
                   type="button"
                   onClick={applyRedFlagPreset}
-                  className="text-xs font-medium text-[var(--accent)] hover:underline"
+                  className="text-xs text-[var(--accent)] hover:underline"
                 >
-                  ทดลองกรอกอาการเสี่ยง (Red Flag)
+                  ทดลองอาการเสี่ยง
                 </button>
               </div>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                บันทึกอาการเล็กน้อยหรือเหตุการณ์ประจำวัน เพื่อให้ AI เรียบเรียงเป็นไทม์ไลน์
-              </p>
 
-              <form onSubmit={handleDiarySubmit} className="mt-4 space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
-                    หมวดหมู่
-                  </label>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {(Object.keys(CATEGORY_LABELS) as DiaryCategory[]).map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategory(cat)}
-                        className={`h-8 rounded-lg border px-3 text-xs transition-colors duration-150 ${
-                          category === cat
-                            ? "border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]"
-                            : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
-                        }`}
-                      >
-                        {CATEGORY_LABELS[cat]}
-                      </button>
-                    ))}
-                  </div>
+              <form onSubmit={handleDiarySubmit} className="mt-5 space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(CATEGORY_LABELS) as DiaryCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`h-8 rounded-lg border px-2.5 text-xs transition-colors duration-150 ${
+                        category === cat
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]"
+                          : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                      }`}
+                    >
+                      {CATEGORY_LABELS[cat]}
+                    </button>
+                  ))}
                 </div>
 
                 <div>
                   <label
                     htmlFor="diary-title"
-                    className="block text-xs font-medium text-[var(--text-secondary)]"
+                    className="block text-xs text-[var(--text-secondary)]"
                   >
-                    อาการหรือเหตุการณ์หลัก
+                    อาการหรือเหตุการณ์
                   </label>
                   <input
                     id="diary-title"
@@ -351,7 +322,7 @@ export function PatientView({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="เช่น น้ำมูกใส ปวดหัวตุบๆ หรือลื่นตกบันได"
+                    placeholder="เช่น ปวดหัวตุบๆ น้ำมูกใส หรือลื่นล้ม"
                     className="mt-1.5 h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
                 </div>
@@ -359,80 +330,71 @@ export function PatientView({
                 <div>
                   <label
                     htmlFor="diary-note"
-                    className="block text-xs font-medium text-[var(--text-secondary)]"
+                    className="block text-xs text-[var(--text-secondary)]"
                   >
-                    รายละเอียดเพิ่มเติม
+                    รายละเอียด (ไม่บังคับ)
                   </label>
                   <textarea
                     id="diary-note"
-                    rows={3}
+                    rows={2}
                     value={rawNote}
                     onChange={(e) => setRawNote(e.target.value)}
-                    placeholder="ช่วงเวลาที่เริ่มเป็น ปัจจัยกระตุ้น หรือยาที่ทานไปแล้ว"
+                    placeholder="เวลาที่เริ่มเป็น หรือยาที่ทานไปแล้ว"
                     className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <span className="block text-xs font-medium text-[var(--text-secondary)]">
-                      ระดับความรุนแรง (1-5)
-                    </span>
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      {([1, 2, 3, 4, 5] as const).map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setSeverity(lvl)}
-                          className={`h-8 w-8 rounded-lg border font-mono text-xs tabular-nums transition-colors duration-150 ${
-                            severity === lvl
-                              ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
-                              : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
-                          }`}
-                        >
-                          {lvl}
-                        </button>
-                      ))}
-                    </div>
+                <div className="flex items-center justify-between gap-4 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="mr-1 text-xs text-[var(--text-muted)]">ความรุนแรง</span>
+                    {([1, 2, 3, 4, 5] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setSeverity(lvl)}
+                        className={`h-8 w-8 rounded-lg border font-mono text-xs tabular-nums transition-colors duration-150 ${
+                          severity === lvl
+                            ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
+                            : "border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                        }`}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
                   </div>
 
-                  <div className="text-right">
-                    <span className="block text-xs font-medium text-[var(--text-secondary)]">
-                      สิทธิ์การมองเห็น (PDPA)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleToDoctor((v) => !v)}
-                      className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-2.5 text-xs text-[var(--text-primary)] transition-colors duration-150"
-                    >
-                      {visibleToDoctor ? (
-                        <>
-                          <Eye size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
-                          <span>แสดงต่อแพทย์</span>
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
-                          <span>ซ่อนส่วนตัว</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleToDoctor((v) => !v)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                  >
+                    {visibleToDoctor ? (
+                      <>
+                        <Eye size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
+                        <span>แพทย์เห็น</span>
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff size={14} strokeWidth={1.5} />
+                        <span>ซ่อน</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 <button
                   type="submit"
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#2d3234] active:scale-[0.98]"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#2d3234]"
                 >
                   {justSaved ? (
                     <>
                       <Check size={16} strokeWidth={1.5} />
-                      <span>บันทึกลงไทม์ไลน์แล้ว</span>
+                      <span>บันทึกแล้ว</span>
                     </>
                   ) : (
                     <>
                       <Plus size={16} strokeWidth={1.5} />
-                      <span>บันทึกและสรุปเข้าไทม์ไลน์</span>
+                      <span>บันทึกลงไทม์ไลน์</span>
                     </>
                   )}
                 </button>
@@ -440,97 +402,84 @@ export function PatientView({
             </div>
           </section>
 
-          {/* Right: Intelligent Health Timeline */}
+          {/* Right: Flat, Scannable Expandable Timeline (no boxes inside boxes) */}
           <section className="lg:col-span-7">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
-                <div>
-                  <h2 className="text-base font-medium text-[var(--text-primary)]">
-                    Intelligent Health Timeline
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    ทั้งหมด {entries.length} รายการ · แสดงต่อแพทย์ {visibleEntries.length} รายการ
-                    {hiddenCount > 0 ? ` · ซ่อนส่วนตัว ${hiddenCount} รายการ` : ""}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                  <ShieldCheck size={15} strokeWidth={1.5} className="text-[var(--accent)]" />
-                  ควบคุมสิทธิ์รายรายการได้
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-6 py-4">
+                <h2 className="text-base font-medium text-[var(--text-primary)]">
+                  ไทม์ไลน์อาการ ({entries.length})
+                </h2>
+                <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                  เปิดให้แพทย์ {visibleEntries.length}/{entries.length}
                 </span>
               </div>
 
-              <ol className="relative mt-5 space-y-5 pl-5 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-[var(--border-strong)]">
-                {entries.map((entry) => (
-                  <li key={entry.id} className="relative">
-                    {/* Signature: Clinical Timestamp Spine dot */}
-                    <span
-                      className={`absolute -left-5 top-1.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--bg-card)] ${
-                        entry.isRedFlag
-                          ? "bg-[var(--critical)]"
-                          : SEVERITY_DOT[entry.severity]
-                      }`}
-                    />
-
-                    <div
-                      className={`rounded-xl border p-4 transition-colors duration-150 ${
-                        entry.visibleToDoctor
-                          ? "border-[var(--border-hairline)] bg-[var(--bg-page)]/60"
-                          : "border-dashed border-[var(--border-strong)] bg-[var(--bg-raised)]/60 opacity-80"
+              <ul className="divide-y divide-[var(--border-hairline)]">
+                {entries.map((entry) => {
+                  const isOpen = expandedId === entry.id;
+                  return (
+                    <li
+                      key={entry.id}
+                      className={`px-6 py-4 transition-colors duration-150 ${
+                        !entry.visibleToDoctor ? "bg-[var(--bg-page)]/60 opacity-75" : ""
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                            {entry.date} · {entry.time}
-                          </span>
-                          <span className="rounded bg-[var(--bg-raised)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
-                            {CATEGORY_LABELS[entry.category]}
-                          </span>
-                          <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                            ระดับ {entry.severity}/5
-                          </span>
-                        </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedId(isOpen ? null : entry.id)}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        >
+                          <span
+                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                              entry.isRedFlag
+                                ? "bg-[var(--critical)]"
+                                : SEVERITY_DOT[entry.severity]
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                              {entry.title}
+                            </p>
+                            <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                              {entry.date} · {entry.time} · {CATEGORY_LABELS[entry.category]}
+                            </p>
+                          </div>
+                          {isOpen ? (
+                            <ChevronUp size={16} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
+                          ) : (
+                            <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
+                          )}
+                        </button>
 
                         <button
                           type="button"
                           onClick={() => onToggleVisibility(entry.id)}
-                          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-                          title="เปิดหรือปิดการแสดงรายการนี้ในหน้าของแพทย์"
+                          aria-label={entry.visibleToDoctor ? "ซ่อนจากแพทย์" : "แสดงต่อแพทย์"}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
                         >
                           {entry.visibleToDoctor ? (
-                            <>
-                              <Eye size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
-                              <span>แพทย์เห็นได้</span>
-                            </>
+                            <Eye size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
                           ) : (
-                            <>
-                              <EyeOff size={14} strokeWidth={1.5} />
-                              <span>ซ่อนจากแพทย์</span>
-                            </>
+                            <EyeOff size={14} strokeWidth={1.5} />
                           )}
                         </button>
                       </div>
 
-                      <h3 className="mt-2 text-sm font-medium text-[var(--text-primary)]">
-                        {entry.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
-                        {entry.rawNote}
-                      </p>
-
-                      {/* AI Standardized Clinical line */}
-                      <div className="mt-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3 py-2">
-                        <span className="block font-mono text-[11px] text-[var(--accent)]">
-                          AI Clinical Note
-                        </span>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)] leading-relaxed">
-                          {entry.clinicalSummary}
-                        </p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                      {isOpen && (
+                        <div className="mt-3 ml-5 space-y-2 border-l-2 border-[var(--border-hairline)] pl-4 text-sm">
+                          <p className="text-[var(--text-secondary)] leading-relaxed">
+                            {entry.rawNote}
+                          </p>
+                          <p className="text-xs text-[var(--accent)] leading-relaxed">
+                            AI Summary: {entry.clinicalSummary}
+                          </p>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </section>
         </div>
@@ -539,83 +488,59 @@ export function PatientView({
       {/* TAB 2: LAB REPORT SCANNER */}
       {activeTab === "scanner" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
-                สแกนใบผลตรวจ (Lab Report OCR)
-              </h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                อัปโหลดภาพถ่ายใบผลตรวจ หรือเลือกตัวอย่างด้านล่างเพื่อให้ AI ดึงค่าผลตรวจเข้าสู่ระบบโดยไม่ต้องกรอกเอง
-              </p>
+          <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 space-y-4">
+            <h2 className="text-base font-medium text-[var(--text-primary)]">
+              สแกนใบผลตรวจ (AI OCR)
+            </h2>
 
-              {/* Upload Dropzone */}
-              <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-8 text-center transition-colors duration-150 hover:bg-[var(--bg-raised)]">
-                <Upload size={20} strokeWidth={1.5} className="text-[var(--text-muted)]" />
-                <span className="mt-2 text-sm font-medium text-[var(--text-primary)]">
-                  เลือกไฟล์ใบผลตรวจ (JPG, PNG, PDF)
-                </span>
-                <span className="mt-1 text-xs text-[var(--text-muted)]">
-                  โหมด Prototype: อัปโหลดไฟล์ใดก็ได้เพื่อจำลองการสแกนด้วย AI
-                </span>
-                <input
-                  type="file"
-                  accept="image/*,.pdf"
-                  className="sr-only"
-                  onChange={() => handleSimulateScan(0)}
-                />
-              </label>
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-7 text-center hover:bg-[var(--bg-raised)]">
+              <Upload size={18} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+              <span className="mt-2 text-sm font-medium text-[var(--text-primary)]">
+                อัปโหลดรูปหรือ PDF ใบผลตรวจ
+              </span>
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                className="sr-only"
+                onChange={() => handleSimulateScan(0)}
+              />
+            </label>
 
-              <div className="mt-5 space-y-2">
-                <p className="text-xs font-medium text-[var(--text-secondary)]">
-                  ตัวอย่างใบผลตรวจสำหรับทดสอบสแกน
-                </p>
-                {SAMPLE_SCANNABLE_LABS.map((sample, idx) => (
-                  <button
-                    key={sample.title}
-                    type="button"
-                    disabled={scanningIndex !== null}
-                    onClick={() => handleSimulateScan(idx)}
-                    className="flex w-full items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 py-3 text-left transition-colors duration-150 hover:bg-[var(--bg-page)] disabled:opacity-60"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
-                        {sample.title}
-                      </p>
-                      <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)]">
-                        {sample.hospital} · {sample.date}
-                      </p>
-                    </div>
-                    <FileSearch
-                      size={16}
-                      strokeWidth={1.5}
-                      className="shrink-0 text-[var(--accent)]"
-                    />
-                  </button>
-                ))}
-              </div>
+            <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] pt-2">
+              {SAMPLE_SCANNABLE_LABS.map((sample, idx) => (
+                <button
+                  key={sample.title}
+                  type="button"
+                  disabled={scanningIndex !== null}
+                  onClick={() => handleSimulateScan(idx)}
+                  className="flex w-full items-center justify-between py-3 text-left hover:text-[var(--accent)] disabled:opacity-60"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      {sample.title}
+                    </p>
+                    <p className="font-mono text-xs text-[var(--text-muted)]">
+                      {sample.hospital} · {sample.date}
+                    </p>
+                  </div>
+                  <FileSearch size={16} strokeWidth={1.5} className="shrink-0 text-[var(--accent)]" />
+                </button>
+              ))}
             </div>
           </section>
 
           <section className="lg:col-span-7 space-y-4">
             {scanningIndex !== null && (
-              <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6">
-                <p className="text-sm font-medium text-[var(--accent)]">
-                  กำลังอ่านและแปลงค่าจากใบผลตรวจด้วย AI OCR...
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  กำลังเทียบค่าอ้างอิงมาตรฐานและจัดหมวดหมู่ลงฐานข้อมูล PHR
-                </p>
+              <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6 text-sm text-[var(--accent)]">
+                กำลังอ่านค่าจากใบผลตรวจด้วย AI...
               </div>
             )}
 
             {scannedPreview && (
-              <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-5">
+              <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-mono text-xs text-[var(--accent)]">
-                      ผลการสแกนพร้อมบันทึก
-                    </span>
-                    <h3 className="mt-0.5 text-base font-medium text-[var(--text-primary)]">
+                    <h3 className="text-base font-medium text-[var(--text-primary)]">
                       {scannedPreview.title}
                     </h3>
                     <p className="text-xs text-[var(--text-muted)]">
@@ -625,114 +550,73 @@ export function PatientView({
                   <button
                     type="button"
                     onClick={handleConfirmLabSave}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
                   >
                     <Check size={16} strokeWidth={1.5} />
-                    <span>ยืนยันบันทึกลงประวัติ</span>
+                    <span>บันทึกลงประวัติ</span>
                   </button>
                 </div>
 
-                <p className="mt-3 rounded-lg bg-[var(--bg-page)] p-3 text-sm text-[var(--text-secondary)]">
+                <p className="mt-3 text-sm text-[var(--text-secondary)]">
                   {scannedPreview.aiSummary}
                 </p>
 
-                <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
-                        <th className="py-2 font-medium">รายการตรวจ</th>
-                        <th className="py-2 text-right font-medium">ค่าที่ตรวจได้</th>
-                        <th className="py-2 text-right font-medium">ค่าอ้างอิง</th>
-                        <th className="py-2 text-right font-medium">สถานะ</th>
+                <table className="mt-4 w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
+                      <th className="py-2 font-medium">รายการ</th>
+                      <th className="py-2 text-right font-medium">ผลตรวจ</th>
+                      <th className="py-2 text-right font-medium">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
+                    {scannedPreview.metrics.map((m) => (
+                      <tr key={m.name}>
+                        <td className="py-2.5 text-[var(--text-primary)]">{m.name}</td>
+                        <td className="py-2.5 text-right font-mono tabular-nums">
+                          {m.value} {m.unit}
+                        </td>
+                        <td
+                          className={`py-2.5 text-right text-xs font-medium ${
+                            m.status === "normal"
+                              ? "text-[var(--positive)]"
+                              : "text-[var(--warning)]"
+                          }`}
+                        >
+                          {m.status === "normal"
+                            ? "ปกติ"
+                            : m.status === "high"
+                            ? "สูงกว่าเกณฑ์"
+                            : "ต่ำกว่าเกณฑ์"}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-hairline)]">
-                      {scannedPreview.metrics.map((m) => (
-                        <tr key={m.name}>
-                          <td className="py-2.5 text-[var(--text-primary)]">{m.name}</td>
-                          <td className="py-2.5 text-right font-mono tabular-nums text-[var(--text-primary)]">
-                            {m.value} {m.unit}
-                          </td>
-                          <td className="py-2.5 text-right font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                            {m.referenceRange}
-                          </td>
-                          <td className="py-2.5 text-right text-xs font-medium">
-                            <span
-                              className={
-                                m.status === "normal"
-                                  ? "text-[var(--positive)]"
-                                  : "text-[var(--warning)]"
-                              }
-                            >
-                              {m.status === "normal"
-                                ? "ปกติ"
-                                : m.status === "high"
-                                ? "สูงกว่าเกณฑ์"
-                                : "ต่ำกว่าเกณฑ์"}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
 
-            {/* Saved Lab Reports */}
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
-                ใบผลตรวจที่บันทึกไว้ในระบบ ({labReports.length})
-              </h2>
-              <div className="mt-4 space-y-4">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
+              <div className="border-b border-[var(--border-hairline)] px-6 py-4">
+                <h2 className="text-base font-medium text-[var(--text-primary)]">
+                  ใบผลตรวจที่บันทึกไว้ ({labReports.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {labReports.map((lab) => (
-                  <article
-                    key={lab.id}
-                    className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)]/60 p-4"
-                  >
+                  <div key={lab.id} className="px-6 py-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-medium text-[var(--text-primary)]">
+                      <p className="text-sm font-medium text-[var(--text-primary)]">
                         {lab.title}
-                      </h3>
+                      </p>
                       <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                         {lab.hospital} · {lab.date}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {lab.aiSummary}
                     </p>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {lab.metrics.map((m) => (
-                        <div
-                          key={m.name}
-                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] p-2.5"
-                        >
-                          <p className="truncate text-[11px] text-[var(--text-muted)]">
-                            {m.name}
-                          </p>
-                          <p className="mt-1 font-mono text-sm font-medium tabular-nums text-[var(--text-primary)]">
-                            {m.value}{" "}
-                            <span className="text-[11px] font-normal text-[var(--text-muted)]">
-                              {m.unit}
-                            </span>
-                          </p>
-                          <p
-                            className={`mt-0.5 text-[11px] ${
-                              m.status === "normal"
-                                ? "text-[var(--positive)]"
-                                : "text-[var(--warning)]"
-                            }`}
-                          >
-                            {m.status === "normal"
-                              ? "ปกติ"
-                              : m.status === "high"
-                              ? "สูงกว่าเกณฑ์"
-                              : "ต่ำกว่าเกณฑ์"}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
+                  </div>
                 ))}
               </div>
             </div>
@@ -740,372 +624,203 @@ export function PatientView({
         </div>
       )}
 
-      {/* TAB 3: PROFILE, PASSIVE DATA, V1.5 DIAGNOSIS, V2 APPOINTMENTS */}
+      {/* TAB 3: PROFILE & PASSIVE SMARTWATCH */}
       {activeTab === "profile" && (
         <div className="space-y-6">
-          {/* Passive Data Stats Row (4 compact stat cards, numbers only) */}
-          <section>
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-base font-medium text-[var(--text-primary)]">
-                Passive Data จาก Smartwatch (7 วันล่าสุด)
-              </h2>
-              <span className="font-mono text-xs text-[var(--text-muted)]">
-                ซิงก์ล่าสุด วันนี้ 08:35 น.
-              </span>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+              <p className="text-xs text-[var(--text-muted)]">ชีพจรขณะพัก</p>
+              <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
+                {latestVital.heartRateBpm} <span className="text-xs text-[var(--text-muted)]">bpm</span>
+              </p>
             </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>ชีพจรขณะพัก (HR)</span>
-                  <HeartPulse size={16} strokeWidth={1.5} />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                  {latestVital.heartRateBpm}{" "}
-                  <span className="text-xs font-normal text-[var(--text-muted)]">bpm</span>
-                </p>
-                <p className="mt-1 text-xs text-[var(--warning)] tabular-nums">
-                  +{latestVital.heartRateBpm - prevVital.heartRateBpm} bpm vs เมื่อวาน
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>การนอนหลับ</span>
-                  <Moon size={16} strokeWidth={1.5} />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                  {latestVital.sleepHours.toFixed(1)}{" "}
-                  <span className="text-xs font-normal text-[var(--text-muted)]">ชม.</span>
-                </p>
-                <p className="mt-1 text-xs text-[var(--warning)] tabular-nums">
-                  {(latestVital.sleepHours - prevVital.sleepHours).toFixed(1)} ชม. vs เมื่อวาน
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>อุณหภูมิร่างกาย</span>
-                  <Thermometer size={16} strokeWidth={1.5} />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                  {latestVital.bodyTempC.toFixed(1)}{" "}
-                  <span className="text-xs font-normal text-[var(--text-muted)]">°C</span>
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
-                  +{(latestVital.bodyTempC - prevVital.bodyTempC).toFixed(1)}°C vs เมื่อวาน
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
-                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span>จำนวนก้าวเดิน</span>
-                  <Footprints size={16} strokeWidth={1.5} />
-                </div>
-                <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
-                  {latestVital.steps.toLocaleString()}
-                </p>
-                <p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
-                  ลดลง 43% vs เมื่อวาน
-                </p>
-              </div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+              <p className="text-xs text-[var(--text-muted)]">การนอนเมื่อคืน</p>
+              <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
+                {latestVital.sleepHours.toFixed(1)} <span className="text-xs text-[var(--text-muted)]">ชม.</span>
+              </p>
             </div>
-          </section>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+              <p className="text-xs text-[var(--text-muted)]">อุณหภูมิร่างกาย</p>
+              <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
+                {latestVital.bodyTempC.toFixed(1)} <span className="text-xs text-[var(--text-muted)]">°C</span>
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+              <p className="text-xs text-[var(--text-muted)]">จำนวนก้าววันนี้</p>
+              <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
+                {latestVital.steps.toLocaleString()}
+              </p>
+            </div>
+          </div>
 
-          {/* Main Trend Chart (2/3 width) + Personal Profile Summary (1/3 width) */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="lg:col-span-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
+            <section className="lg:col-span-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
               <div className="flex items-baseline justify-between">
-                <div>
-                  <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                    แนวโน้มอัตราการเต้นหัวใจเฉลี่ยรายวัน (bpm)
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    สังเกตชีพจรสูงขึ้นชัดเจนหลังเหตุการณ์ลื่นตกบันไดวันที่ 25 ธ.ค.
-                  </p>
-                </div>
-                <span className="font-mono text-xs text-[var(--accent)] tabular-nums">
-                  20 – 26 ธ.ค. 2026
-                </span>
+                <h2 className="text-sm font-medium text-[var(--text-primary)]">
+                  แนวโน้มชีพจร 7 วัน (Smartwatch)
+                </h2>
+                <span className="font-mono text-xs text-[var(--text-muted)]">20 – 26 ธ.ค.</span>
               </div>
 
-              {/* Clean SVG Line Chart with muted grid and one accent */}
-              <div className="mt-5">
-                <svg
-                  viewBox="0 0 640 210"
-                  className="h-52 w-full overflow-visible"
-                  role="img"
-                  aria-label="กราฟแนวโน้มอัตราการเต้นหัวใจ 7 วัน"
-                >
-                  {[60, 70, 80, 90, 100].map((val) => {
-                    const y = 175 - ((val - 60) / 40) * 145;
-                    return (
-                      <g key={val}>
-                        <line
-                          x1={40}
-                          x2={620}
-                          y1={y}
-                          y2={y}
-                          stroke="rgba(26,29,30,0.08)"
-                          strokeWidth="1"
-                        />
-                        <text
-                          x={30}
-                          y={y + 4}
-                          textAnchor="end"
-                          className="fill-[#6c767c] font-mono text-[11px]"
-                        >
-                          {val}
-                        </text>
-                      </g>
-                    );
-                  })}
-
-                  <polyline
-                    fill="none"
-                    stroke="#0f766e"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    points={PASSIVE_VITALS_7D.map((d, i) => {
-                      const x = 60 + i * 90;
-                      const y = 175 - ((d.heartRateBpm - 60) / 40) * 145;
-                      return `${x},${y}`;
-                    }).join(" ")}
-                  />
-
-                  {PASSIVE_VITALS_7D.map((d, i) => {
+              <svg
+                viewBox="0 0 640 190"
+                className="mt-4 h-48 w-full overflow-visible"
+                role="img"
+                aria-label="กราฟชีพจร 7 วัน"
+              >
+                {[60, 75, 90].map((val) => {
+                  const y = 160 - ((val - 60) / 35) * 130;
+                  return (
+                    <g key={val}>
+                      <line x1={36} x2={620} y1={y} y2={y} stroke="rgba(26,29,30,0.07)" />
+                      <text x={28} y={y + 4} textAnchor="end" className="fill-[#6c767c] font-mono text-[11px]">
+                        {val}
+                      </text>
+                    </g>
+                  );
+                })}
+                <polyline
+                  fill="none"
+                  stroke="#0f766e"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={PASSIVE_VITALS_7D.map((d, i) => {
                     const x = 60 + i * 90;
-                    const y = 175 - ((d.heartRateBpm - 60) / 40) * 145;
-                    const elevated = d.heartRateBpm >= 84;
-                    return (
-                      <g key={d.dateLabel}>
-                        <circle
-                          cx={x}
-                          cy={y}
-                          r={elevated ? 5 : 4}
-                          fill={elevated ? "#dc2626" : "#0f766e"}
-                          stroke="#ffffff"
-                          strokeWidth="2"
-                        />
-                        <text
-                          x={x}
-                          y={y - 10}
-                          textAnchor="middle"
-                          className={`font-mono text-[11px] ${
-                            elevated ? "fill-[#dc2626]" : "fill-[#525b60]"
-                          }`}
-                        >
-                          {d.heartRateBpm}
-                        </text>
-                        <text
-                          x={x}
-                          y={198}
-                          textAnchor="middle"
-                          className="fill-[#6c767c] font-mono text-[11px]"
-                        >
-                          {d.dateLabel}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
+                    const y = 160 - ((d.heartRateBpm - 60) / 35) * 130;
+                    return `${x},${y}`;
+                  }).join(" ")}
+                />
+                {PASSIVE_VITALS_7D.map((d, i) => {
+                  const x = 60 + i * 90;
+                  const y = 160 - ((d.heartRateBpm - 60) / 35) * 130;
+                  const elevated = d.heartRateBpm >= 84;
+                  return (
+                    <g key={d.dateLabel}>
+                      <circle cx={x} cy={y} r={4} fill={elevated ? "#dc2626" : "#0f766e"} stroke="#fff" strokeWidth="2" />
+                      <text x={x} y={182} textAnchor="middle" className="fill-[#6c767c] font-mono text-[11px]">
+                        {d.dateLabel}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
             </section>
 
-            {/* Personal Profile Card */}
-            <section className="lg:col-span-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
-              <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                ประวัติส่วนตัวทางการแพทย์
-              </h3>
-              <dl className="mt-4 space-y-3 text-sm">
-                <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-2">
-                  <dt className="shrink-0 text-[var(--text-muted)]">ชื่อ-สกุล</dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
-                    {patient.fullName}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-2">
-                  <dt className="shrink-0 text-[var(--text-muted)]">ข้อมูลพื้นฐาน</dt>
-                  <dd className="whitespace-nowrap text-right font-mono text-xs tabular-nums text-[var(--text-primary)]">
+            <section className="lg:col-span-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
+              <h2 className="text-sm font-medium text-[var(--text-primary)]">ข้อมูลทางการแพทย์</h2>
+              <dl className="mt-4 space-y-3 text-xs">
+                <div className="flex justify-between gap-4 border-b border-[var(--border-hairline)] pb-2">
+                  <dt className="text-[var(--text-muted)]">ข้อมูลพื้นฐาน</dt>
+                  <dd className="whitespace-nowrap font-mono tabular-nums text-[var(--text-primary)]">
                     {patient.age} ปี · {patient.gender} · {patient.bloodType}
                   </dd>
                 </div>
                 <div className="border-b border-[var(--border-hairline)] pb-2">
-                  <dt className="text-xs text-[var(--text-muted)]">ประวัติแพ้ยา / อาหาร</dt>
-                  <dd className="mt-1 space-y-1 text-xs font-medium text-[var(--critical)]">
-                    {patient.allergies.map((a) => (
-                      <div key={a}>• {a}</div>
-                    ))}
+                  <dt className="text-[var(--text-muted)]">แพ้ยา / อาหาร</dt>
+                  <dd className="mt-1 font-medium text-[var(--critical)]">
+                    {patient.allergies.join(", ")}
                   </dd>
                 </div>
                 <div className="border-b border-[var(--border-hairline)] pb-2">
-                  <dt className="text-xs text-[var(--text-muted)]">โรคประจำตัว</dt>
-                  <dd className="mt-1 space-y-1 text-xs text-[var(--text-primary)]">
-                    {patient.chronicConditions.map((c) => (
-                      <div key={c}>• {c}</div>
-                    ))}
+                  <dt className="text-[var(--text-muted)]">โรคประจำตัว</dt>
+                  <dd className="mt-1 text-[var(--text-primary)]">
+                    {patient.chronicConditions.join(", ")}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-[var(--text-muted)]">ผู้ติดต่อฉุกเฉิน</dt>
-                  <dd className="mt-1 flex flex-wrap items-baseline justify-between gap-2 text-xs text-[var(--text-primary)]">
-                    <span>
-                      {patient.emergencyContact.name} ({patient.emergencyContact.relation})
-                    </span>
-                    <span className="whitespace-nowrap font-mono tabular-nums text-[var(--accent)]">
-                      {patient.emergencyContact.phone}
-                    </span>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[var(--text-muted)]">ติดต่อฉุกเฉิน</dt>
+                  <dd className="whitespace-nowrap font-mono text-[var(--accent)] tabular-nums">
+                    {patient.emergencyContact.phone}
                   </dd>
                 </div>
               </dl>
             </section>
           </div>
 
-          {/* v1.5 Diagnosis History + v2.0 Appointments */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
-              <div className="flex items-baseline justify-between">
-                <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                  ประวัติการวินิจฉัยจากแพทย์
-                </h3>
-                <span className="font-mono text-xs text-[var(--text-muted)]">v1.5</span>
-              </div>
-              <div className="mt-4 space-y-3">
+            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
+              <h2 className="text-sm font-medium text-[var(--text-primary)]">
+                ประวัติการวินิจฉัย (v1.5)
+              </h2>
+              <ul className="mt-3 divide-y divide-[var(--border-hairline)]">
                 {DIAGNOSIS_HISTORY_V15.map((dx) => (
-                  <div
-                    key={dx.id}
-                    className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)]/60 p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[var(--accent)] tabular-nums">
-                        ICD-10 {dx.icd10}
+                  <li key={dx.id} className="py-3 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {dx.diagnosis} ({dx.icd10})
                       </span>
-                      <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                        {dx.date} · {dx.time}
-                      </span>
+                      <span className="font-mono text-[var(--text-muted)]">{dx.date}</span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-                      {dx.diagnosis}
+                    <p className="mt-0.5 text-[var(--text-secondary)]">
+                      {dx.hospital} · {dx.doctorName}
                     </p>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      {dx.doctorName} · {dx.hospital}
-                    </p>
-                    <p className="mt-2 text-xs text-[var(--text-muted)]">แนวทาง: {dx.plan}</p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
 
-            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
-              <div className="flex items-baseline justify-between">
-                <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                  ตารางนัดหมายพบแพทย์
-                </h3>
-                <span className="font-mono text-xs text-[var(--text-muted)]">v2.0</span>
-              </div>
-              <div className="mt-4 space-y-3">
+            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
+              <h2 className="text-sm font-medium text-[var(--text-primary)]">
+                นัดหมายพบแพทย์ (v2.0)
+              </h2>
+              <ul className="mt-3 divide-y divide-[var(--border-hairline)]">
                 {APPOINTMENTS_V2.map((apt) => (
-                  <div
-                    key={apt.id}
-                    className="flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)]/60 p-3.5"
-                  >
-                    <Calendar
-                      size={16}
-                      strokeWidth={1.5}
-                      className="mt-0.5 shrink-0 text-[var(--accent)]"
-                    />
+                  <li key={apt.id} className="flex items-start gap-3 py-3 text-xs">
+                    <Calendar size={15} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[var(--accent)]" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm font-medium text-[var(--text-primary)]">
+                      <div className="flex justify-between gap-2">
+                        <span className="font-medium text-[var(--text-primary)]">
                           {apt.department}
-                        </p>
-                        <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                          {apt.date} · {apt.time}
                         </span>
+                        <span className="font-mono text-[var(--text-muted)]">{apt.date}</span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        {apt.hospital} · {apt.doctorName}
+                      <p className="mt-0.5 text-[var(--text-secondary)]">
+                        {apt.hospital} · {apt.note}
                       </p>
-                      <p className="mt-1.5 text-xs text-[var(--text-muted)]">{apt.note}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           </div>
         </div>
       )}
 
-      {/* TAB 4: MEDICAL MODE (KILLER FEATURE) */}
+      {/* TAB 4: MEDICAL MODE */}
       {activeTab === "medical-mode" && (
-        <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6">
-          <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6 space-y-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="font-mono text-xs text-[var(--accent)]">
-                Medical Mode · พร้อมยื่นให้สถานพยาบาล
-              </span>
+              <p className="font-mono text-xs text-[var(--accent)]">Medical Mode</p>
               <h2 className="mt-1 text-lg font-medium text-[var(--text-primary)]">
-                AI แปลงไดอารี่ {visibleEntries.length} รายการเป็นรายงานสรุปทางการแพทย์แล้ว
+                พร้อมส่งต่อประวัติ {visibleEntries.length} รายการให้แพทย์
               </h2>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                คัดกรองตามสิทธิ์ PDPA ของคุณแล้ว ({hiddenCount} รายการส่วนตัวถูกซ่อนโดยอัตโนมัติ)
-              </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={onOpenNfc}
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+                className="inline-flex h-10 items-center rounded-lg border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
               >
-                <span>แตะ NFC / แสดง QR</span>
+                แตะ NFC / QR
               </button>
               <button
                 type="button"
                 onClick={onOpenDoctorA4}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
               >
                 <FileText size={16} strokeWidth={1.5} />
-                <span>เปิดใบสรุป A4 สำหรับแพทย์</span>
+                <span>เปิดใบสรุป A4</span>
               </button>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
-              <p className="font-mono text-xs text-[var(--text-muted)]">
-                Chief Complaint & HPI Summary
-              </p>
-              <p className="mt-2 text-sm text-[var(--text-primary)] leading-relaxed">
-                ผู้ป่วยหญิงอายุ {patient.age} ปี มาด้วยอาการสำคัญ{" "}
-                <span className="font-medium">
-                  {visibleEntries[0]?.title || "ติดตามอาการทั่วไป"}
-                </span>{" "}
-                โดยมีประวัติย้อนหลัง {visibleEntries.length} เหตุการณ์สำคัญในช่วง 10 วันล่าสุด
-                รวมถึงข้อมูลจาก Smartwatch ที่พบชีพจรขณะพักเพิ่มขึ้นเป็น {latestVital.heartRateBpm} bpm
-                และชั่วโมงการนอนลดลงเหลือ {latestVital.sleepHours.toFixed(1)} ชม.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
-              <p className="font-mono text-xs text-[var(--text-muted)]">
-                รายการที่เปิดสิทธิ์ส่งต่อให้แพทย์
-              </p>
-              <ul className="mt-2 space-y-1.5 text-xs text-[var(--text-secondary)]">
-                {visibleEntries.slice(0, 4).map((e) => (
-                  <li key={e.id} className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-[var(--text-primary)]">• {e.title}</span>
-                    <span className="shrink-0 font-mono text-[var(--text-muted)] tabular-nums">
-                      {e.date}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <p className="mt-4 text-xs text-[var(--text-muted)]">
-            หมายเหตุ: รายงานนี้เรียบเรียงจากบันทึกของผู้ป่วยด้วย AI เพื่อช่วยลดเวลาซักประวัติ ไม่ใช่คำวินิจฉัยทางการแพทย์
+          <p className="border-t border-[var(--border-hairline)] pt-4 text-sm text-[var(--text-secondary)] leading-relaxed">
+            อาการหลักล่าสุด: <span className="font-medium text-[var(--text-primary)]">{visibleEntries[0]?.title ?? "ไม่มีบันทึก"}</span> ·
+            ชีพจรล่าสุด {latestVital.heartRateBpm} bpm · นอน {latestVital.sleepHours.toFixed(1)} ชม.
+            (ข้อมูลส่วนตัวที่ตั้งค่าซ่อนไว้จะไม่ถูกส่งต่อตามสิทธิ์ PDPA)
           </p>
         </div>
       )}
