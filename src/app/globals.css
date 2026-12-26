@@ -74,6 +74,20 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+/* Smooth Hero Text Fade Animation */
+@keyframes heroTextFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-hero-fade {
+  animation: heroTextFade 420ms var(--ease-ui) both;
+}
+
 /* Clean 1-page A4 print layout */
 @media print {
   @page {

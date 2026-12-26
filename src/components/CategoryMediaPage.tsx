@@ -57,7 +57,7 @@ export function CategoryMediaPage({
             <h1 className="mt-2 text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {title}
             </h1>
-            <p className="mt-1.5 max-w-2xl text-base text-[var(--text-secondary)]">
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
               {description}
             </p>
           </div>
@@ -78,43 +78,46 @@ export function CategoryMediaPage({
           </div>
         </div>
 
-        {/* Media Grid — Elderly-friendly large readable cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Visual-First Media Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => openReader(item)}
-              className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 text-left transition-colors duration-150 hover:border-[var(--accent)]"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-colors duration-150 hover:border-[var(--accent)]"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)]">
-                    {category === "video" && <Play size={14} strokeWidth={1.5} />}
-                    <span>{item.tag}</span>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                />
+                {category === "video" && (
+                  <span className="absolute bottom-3 left-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--accent)] shadow-sm">
+                    <Play size={16} strokeWidth={1.75} />
                   </span>
-                  <span className="font-mono text-xs text-[var(--text-muted)]">
-                    {item.meta}
-                  </span>
-                </div>
-
-                <h2 className="mt-3 text-lg font-medium text-[var(--text-primary)] leading-snug">
-                  {item.title}
-                </h2>
-                <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {item.summary}
-                </p>
-
-                <ul className="mt-4 space-y-1.5 border-t border-[var(--border-hairline)] pt-4 text-sm text-[var(--text-secondary)]">
-                  {item.highlights.slice(0, 2).map((h) => (
-                    <li key={h}>• {h}</li>
-                  ))}
-                </ul>
+                )}
               </div>
 
-              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)]">
-                <span>อ่านรายละเอียดทั้งหมด</span>
-                <ArrowRight size={15} strokeWidth={1.5} />
+              <div className="flex flex-1 flex-col justify-between p-5">
+                <div>
+                  <p className="font-mono text-xs text-[var(--accent)]">
+                    {item.tag} · {item.meta}
+                  </p>
+                  <h2 className="mt-2 text-base font-medium text-[var(--text-primary)] leading-snug">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-secondary)] leading-relaxed">
+                    {item.summary}
+                  </p>
+                </div>
+
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
+                  <span>เปิดดูรายละเอียด</span>
+                  <ArrowRight size={14} strokeWidth={1.5} />
+                </span>
               </div>
             </button>
           ))}
@@ -127,64 +130,64 @@ export function CategoryMediaPage({
         )}
       </main>
 
-      {/* Native <dialog> Reader */}
+      {/* Native <dialog> Reader with Cover Photo */}
       <dialog ref={dialogRef} aria-labelledby="cat-reader-title">
         {selectedMedia && (
-          <div className="p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-              <div>
-                <p className="font-mono text-xs text-[var(--accent)]">
-                  {selectedMedia.categoryLabel} · {selectedMedia.meta}
-                </p>
-                <h1
-                  id="cat-reader-title"
-                  className="mt-1 text-lg font-medium text-[var(--text-primary)]"
-                >
-                  {selectedMedia.title}
-                </h1>
-              </div>
+          <div className="overflow-hidden">
+            <div className="relative aspect-[16/9] w-full bg-[#e8e5dd]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedMedia.image}
+                alt={selectedMedia.title}
+                className="h-full w-full object-cover"
+              />
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
                 aria-label="ปิดหน้าต่าง"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)]"
+                className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm hover:bg-white"
               >
                 <X size={18} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4 text-sm">
-              <p className="text-[var(--text-secondary)] leading-relaxed">
+            <div className="p-6">
+              <p className="font-mono text-xs text-[var(--accent)]">
+                {selectedMedia.categoryLabel} · {selectedMedia.meta}
+              </p>
+              <h1
+                id="cat-reader-title"
+                className="mt-1 text-lg font-medium text-[var(--text-primary)]"
+              >
+                {selectedMedia.title}
+              </h1>
+
+              <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
                 {selectedMedia.summary}
               </p>
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
-                <p className="text-sm font-medium text-[var(--text-primary)]">ประเด็นสำคัญ</p>
-                <ul className="mt-2 space-y-2 text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {selectedMedia.highlights.map((h) => (
-                    <li key={h}>• {h}</li>
-                  ))}
-                </ul>
-              </div>
-              <p className="text-sm text-[var(--accent)] leading-relaxed">
-                สรุป: {selectedMedia.takeaway}
-              </p>
-            </div>
 
-            <div className="mt-6 flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-4">
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.close()}
-                className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
-              >
-                ปิด
-              </button>
-              <Link
-                href="/app"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
-              >
-                <span>เปิดใช้งานในแอป</span>
-                <ArrowRight size={15} strokeWidth={1.5} />
-              </Link>
+              <ul className="mt-4 space-y-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 text-sm text-[var(--text-secondary)]">
+                {selectedMedia.highlights.map((h) => (
+                  <li key={h}>• {h}</li>
+                ))}
+              </ul>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => dialogRef.current?.close()}
+                  className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                >
+                  ปิด
+                </button>
+                <Link
+                  href="/app"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+                >
+                  <span>เปิดใช้งานในแอป</span>
+                  <ArrowRight size={15} strokeWidth={1.5} />
+                </Link>
+              </div>
             </div>
           </div>
         )}

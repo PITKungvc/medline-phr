@@ -4,9 +4,10 @@ export interface MediaItem {
   id: string;
   category: MediaCategory;
   categoryLabel: string;
+  image: string;
   title: string;
   summary: string;
-  meta: string; // e.g. "วิดีโอ 02:15 นาที" or "อ่าน 4 นาที"
+  meta: string;
   tag: string;
   highlights: string[];
   takeaway: string;
@@ -18,6 +19,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "vid-01",
     category: "video",
     categoryLabel: "วิดีโอสาธิต",
+    image: "/hero/slide-2.jpg",
     title: "แปลงบันทึกอาการรายวันเป็นใบสรุป A4 ใน 30 วินาที",
     summary:
       "สาธิตการใช้งาน Medical Mode ที่ให้ AI เรียบเรียงไดอารี่อาการเป็นภาษามาตรฐานทางการแพทย์ก่อนเข้าห้องตรวจ",
@@ -35,6 +37,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "vid-02",
     category: "video",
     categoryLabel: "วิดีโอสาธิต",
+    image: "/media/lab-scan.jpg",
     title: "สแกนใบผลตรวจ (Lab Report) ด้วย AI โดยไม่ต้องกรอกเอง",
     summary:
       "วิธีถ่ายรูปหรืออัปโหลดใบผลตรวจเลือด CBC, น้ำตาลสะสม และไขมัน เพื่อเทียบค่าอ้างอิงอัตโนมัติ",
@@ -52,6 +55,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "vid-03",
     category: "video",
     categoryLabel: "วิดีโอสาธิต",
+    image: "/hero/slide-3.jpg",
     title: "แตะบัตร NFC ส่งต่อประวัติอย่างปลอดภัยด้วย PIN และโหมดฉุกเฉิน",
     summary:
       "ขั้นตอนการยืนยันตัวตน 3 รูปแบบ (PIN 4 หลัก, Pattern 3×3 และลายนิ้วมือสำรองกรณีผู้ป่วยหมดสติ)",
@@ -71,6 +75,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "guide-01",
     category: "guide",
     categoryLabel: "คู่มือการแพทย์",
+    image: "/media/red-flags.jpg",
     title: "5 สัญญาณอันตราย (Red Flags) ที่ควรรีบพบแพทย์ทันที",
     summary:
       "สรุปกลุ่มอาการเสี่ยงที่ระบบ Red Flag Detection ใช้เฝ้าระวัง เช่น ปวดศีรษะรุนแรงหลังล้ม หรือไข้สูงร่วมกับหอบเหนื่อย",
@@ -89,6 +94,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "guide-02",
     category: "guide",
     categoryLabel: "คู่มือการแพทย์",
+    image: "/media/hospital-prep.jpg",
     title: "เช็กลิสต์เตรียมข้อมูลก่อนเปลี่ยนโรงพยาบาล",
     summary:
       "ข้อมูล 4 หมวดที่แพทย์ต้องการมากที่สุดเมื่อคุณย้ายมารักษาที่คลินิกหรือโรงพยาบาลใหม่",
@@ -109,6 +115,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "res-01",
     category: "research",
     categoryLabel: "บทความและวิจัย",
+    image: "/media/smartwatch-phr.jpg",
     title: "ทำไม Personal Health Record (PHR) จึงลดความคลาดเคลื่อนในการวินิจฉัย",
     summary:
       "ทบทวนปัญหาความจำผู้ป่วย (Recall Bias) และบทบาทของการบันทึกอาการรายวันร่วมกับ Passive Data จากสมาร์ทวอทช์",
@@ -126,6 +133,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "res-02",
     category: "research",
     categoryLabel: "บทความและวิจัย",
+    image: "/media/pdpa-hospital.jpg",
     title: "PDPA กับข้อมูลสุขภาพดิจิทัล: แนวคิด Patient-Consented Sharing",
     summary:
       "อธิบายโครงสร้างการแบ่งปันข้อมูลสุขภาพที่ถูกต้องตามกฎหมาย โดยให้ผู้ป่วยเป็นเจ้าของและผู้อนุญาตด้วยตนเอง",
@@ -145,6 +153,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "care-01",
     category: "caregiver",
     categoryLabel: "สำหรับผู้ดูแล & รพ.",
+    image: "/media/caregiver-family.jpg",
     title: "คู่มือผู้ดูแลผู้สูงอายุ: ติดตามความดัน น้ำตาล และยาหลายโรงพยาบาล",
     summary:
       "แนวทางการใช้โหมด Caregiver เพื่อดูแลผู้สูงอายุหลายคนพร้อมกันและส่งต่อประวัติเมื่อพาไปตรวจตามนัด",
@@ -162,6 +171,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
     id: "care-02",
     category: "caregiver",
     categoryLabel: "สำหรับผู้ดูแล & รพ.",
+    image: "/hero/slide-1.jpg",
     title: "แนวทางเชื่อมต่อสำหรับคลินิกและโรงพยาบาล (B2B Platform)",
     summary:
       "โครงสร้างการทำงานร่วมกับบุคลากรทางการแพทย์ ลดภาระเอกสารกระดาษ และรองรับการคัดกรองผู้ป่วยนอก",

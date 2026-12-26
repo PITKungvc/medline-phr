@@ -4,12 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
   ChevronLeft,
   ChevronRight,
-  HeartHandshake,
-  Stethoscope,
-  Video,
+  Play,
   X,
 } from "lucide-react";
 import { SiteNavbar } from "./SiteNavbar";
@@ -66,34 +63,30 @@ const CATEGORY_CARDS = [
   {
     href: "/videos",
     title: "วิดีโอสาธิตการใช้งาน",
-    desc: "ดูขั้นตอนการใช้ Medical Mode, สแกนใบผลตรวจ และแตะบัตร NFC",
+    image: "/media/lab-scan.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "video").length,
     unit: "คลิป",
-    icon: Video,
   },
   {
     href: "/guides",
     title: "คู่มือการแพทย์และ Red Flags",
-    desc: "สัญญาณอันตรายที่ต้องรีบพบแพทย์ และวิธีเตรียมข้อมูลก่อนย้าย รพ.",
+    image: "/media/red-flags.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "guide").length,
     unit: "คู่มือ",
-    icon: Stethoscope,
   },
   {
     href: "/research",
     title: "บทความวิชาการและ PDPA",
-    desc: "ความรู้เรื่องเวชระเบียนส่วนบุคคล (PHR) และสิทธิ์ข้อมูลสุขภาพ",
+    image: "/media/smartwatch-phr.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "research").length,
     unit: "บทความ",
-    icon: BookOpen,
   },
   {
     href: "/resources",
     title: "สำหรับผู้ดูแลและสถานพยาบาล",
-    desc: "วิธีดูแลผู้สูงอายุหลายคนพร้อมกัน และแนวทางเชื่อมต่อคลินิก/รพ.",
+    image: "/media/caregiver-family.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "caregiver").length,
     unit: "คู่มือ",
-    icon: HeartHandshake,
   },
 ];
 
@@ -149,7 +142,7 @@ export function HomeHub() {
       <SiteNavbar />
 
       <main>
-        {/* HERO CAROUSEL (Elderly-Friendly Left/Right Image Slider) */}
+        {/* HERO CAROUSEL — Sliding Images + Fading Copy */}
         <section
           aria-label="สไลด์แนะนำ MedLine"
           className="mx-auto max-w-[1200px] px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
@@ -159,18 +152,26 @@ export function HomeHub() {
             onTouchEnd={handleTouchEnd}
             className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-[0_8px_28px_rgba(26,29,30,0.07)]"
           >
-            {/* Image + High-Contrast Overlay Layout */}
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Photo Stage */}
-              <div className="relative aspect-[16/10] w-full bg-[#e8e5dd] lg:col-span-7 lg:aspect-auto lg:min-h-[430px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={activeSlide.image}
-                  alt={activeSlide.alt}
-                  className="h-full w-full object-cover"
-                />
+              {/* Sliding Photo Track */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] lg:col-span-7 lg:aspect-auto lg:min-h-[430px]">
+                <div
+                  className="flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+                >
+                  {HERO_SLIDES.map((slide) => (
+                    <div key={slide.id} className="h-full w-full shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={slide.image}
+                        alt={slide.alt}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
 
-                {/* Large, Easy-to-Tap Left / Right Arrows on Photo */}
+                {/* Large Left / Right Arrows on Photo */}
                 <button
                   type="button"
                   onClick={goPrev}
@@ -190,9 +191,9 @@ export function HomeHub() {
                 </button>
               </div>
 
-              {/* Calm Readable Copy Panel (Large Text for Older Adults) */}
+              {/* Fading Copy Panel */}
               <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
-                <div className="space-y-4">
+                <div key={activeSlide.id} className="animate-hero-fade space-y-4">
                   <p className="font-mono text-xs font-medium text-[var(--accent)]">
                     {activeSlide.eyebrow}
                   </p>
@@ -205,7 +206,7 @@ export function HomeHub() {
                     {activeSlide.subtitle}
                   </p>
 
-                  <div className="flex flex-wrap gap-3 pt-2">
+                  <div className="pt-2">
                     <Link
                       href={activeSlide.ctaHref}
                       className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-base font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
@@ -227,7 +228,7 @@ export function HomeHub() {
                         aria-selected={idx === currentIndex}
                         aria-label={`สไลด์ที่ ${idx + 1}`}
                         onClick={() => setCurrentIndex(idx)}
-                        className={`h-2.5 rounded-full transition-all duration-150 ${
+                        className={`h-2.5 rounded-full transition-all duration-200 ${
                           idx === currentIndex
                             ? "w-8 bg-[var(--accent)]"
                             : "w-2.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]"
@@ -245,97 +246,89 @@ export function HomeHub() {
           </div>
         </section>
 
-        {/* 4 CATEGORY GATEWAY CARDS (Linking to Dedicated Pages) */}
+        {/* 4 VISUAL-FIRST CATEGORY CARDS */}
         <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6 lg:px-8">
           <div className="mb-6">
             <h2 className="text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
               เลือกหมวดสื่อการแพทย์และคู่มือ
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              แยกหน้าชัดเจนตามหัวข้อ เพื่อให้อ่านสบายตาและค้นหาได้ง่าย
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CATEGORY_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 transition-colors duration-150 hover:border-[var(--accent)]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                        <Icon size={20} strokeWidth={1.5} />
-                      </span>
-                      <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                        {card.count} {card.unit}
-                      </span>
-                    </div>
-                    <h3 className="mt-4 text-base font-medium text-[var(--text-primary)]">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORY_CARDS.map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] transition-colors duration-150 hover:border-[var(--accent)]"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-medium text-[var(--text-primary)]">
                       {card.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
-                      {card.desc}
-                    </p>
+                    <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                      {card.count} {card.unit}
+                    </span>
                   </div>
-
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)]">
-                    <span>เปิดดูหมวดนี้</span>
-                    <ArrowRight size={15} strokeWidth={1.5} />
-                  </span>
-                </Link>
-              );
-            })}
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
 
-        {/* FEATURED HIGHLIGHTS (Compact, Scannable) */}
+        {/* FEATURED VISUAL MEDIA CARDS */}
         <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-card)]/60 py-14">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-medium text-[var(--text-primary)]">
-                  สื่อแนะนำสำหรับเริ่มต้น
-                </h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  กดอ่านสรุปสั้นๆ ได้ทันที หรือเลือกดูทั้งหมดจากเมนูด้านบน
-                </p>
-              </div>
+              <h2 className="text-xl font-medium text-[var(--text-primary)]">
+                สื่อแนะนำสำหรับเริ่มต้น
+              </h2>
               <Link
                 href="/guides"
-                className="hidden text-sm font-medium text-[var(--accent)] hover:underline sm:inline-flex sm:items-center sm:gap-1"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
               >
-                <span>ดูคู่มือทั้งหมด</span>
+                <span>ดูทั้งหมด</span>
                 <ArrowRight size={15} strokeWidth={1.5} />
               </Link>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
               {featuredMedia.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => openReader(item)}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 text-left transition-colors duration-150 hover:border-[var(--border-strong)]"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-colors duration-150 hover:border-[var(--accent)]"
                 >
-                  <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                    />
+                    {item.category === "video" && (
+                      <span className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--accent)] shadow-sm">
+                        <Play size={15} strokeWidth={1.75} />
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-5">
                     <p className="font-mono text-xs text-[var(--accent)]">
                       {item.categoryLabel} · {item.meta}
                     </p>
-                    <h3 className="mt-2.5 text-base font-medium text-[var(--text-primary)] leading-snug">
+                    <h3 className="mt-1.5 text-base font-medium text-[var(--text-primary)] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
-                      {item.summary}
-                    </p>
                   </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
-                    <span>อ่านสรุป</span>
-                    <ArrowRight size={14} strokeWidth={1.5} />
-                  </span>
                 </button>
               ))}
             </div>
@@ -367,61 +360,61 @@ export function HomeHub() {
       {/* Native <dialog> Media Reader */}
       <dialog ref={readerDialogRef} aria-labelledby="home-reader-title">
         {selectedMedia && (
-          <div className="p-6">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-              <div>
-                <p className="font-mono text-xs text-[var(--accent)]">
-                  {selectedMedia.categoryLabel} · {selectedMedia.meta}
-                </p>
-                <h1
-                  id="home-reader-title"
-                  className="mt-1 text-lg font-medium text-[var(--text-primary)]"
-                >
-                  {selectedMedia.title}
-                </h1>
-              </div>
+          <div className="overflow-hidden">
+            <div className="relative aspect-[16/9] w-full bg-[#e8e5dd]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedMedia.image}
+                alt={selectedMedia.title}
+                className="h-full w-full object-cover"
+              />
               <button
                 type="button"
                 onClick={() => readerDialogRef.current?.close()}
                 aria-label="ปิดหน้าต่าง"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)]"
+                className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm hover:bg-white"
               >
                 <X size={18} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4 text-sm">
-              <p className="text-[var(--text-secondary)] leading-relaxed">
+            <div className="p-6">
+              <p className="font-mono text-xs text-[var(--accent)]">
+                {selectedMedia.categoryLabel} · {selectedMedia.meta}
+              </p>
+              <h1
+                id="home-reader-title"
+                className="mt-1 text-lg font-medium text-[var(--text-primary)]"
+              >
+                {selectedMedia.title}
+              </h1>
+
+              <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
                 {selectedMedia.summary}
               </p>
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
-                <p className="text-sm font-medium text-[var(--text-primary)]">ประเด็นสำคัญ</p>
-                <ul className="mt-2 space-y-2 text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {selectedMedia.highlights.map((h) => (
-                    <li key={h}>• {h}</li>
-                  ))}
-                </ul>
-              </div>
-              <p className="text-sm text-[var(--accent)] leading-relaxed">
-                สรุป: {selectedMedia.takeaway}
-              </p>
-            </div>
 
-            <div className="mt-6 flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-4">
-              <button
-                type="button"
-                onClick={() => readerDialogRef.current?.close()}
-                className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
-              >
-                ปิด
-              </button>
-              <Link
-                href="/app"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
-              >
-                <span>เปิดใช้งานในแอป</span>
-                <ArrowRight size={15} strokeWidth={1.5} />
-              </Link>
+              <ul className="mt-4 space-y-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 text-sm text-[var(--text-secondary)]">
+                {selectedMedia.highlights.map((h) => (
+                  <li key={h}>• {h}</li>
+                ))}
+              </ul>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => readerDialogRef.current?.close()}
+                  className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                >
+                  ปิด
+                </button>
+                <Link
+                  href="/app"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+                >
+                  <span>เปิดใช้งานในแอป</span>
+                  <ArrowRight size={15} strokeWidth={1.5} />
+                </Link>
+              </div>
             </div>
           </div>
         )}
