@@ -52,10 +52,24 @@ create table if not exists public.lab_reports (
 create index if not exists idx_lab_reports_patient_created
   on public.lab_reports (patient_id, created_at desc);
 
+create table if not exists public.audit_logs (
+  id text primary key,
+  actor_role text not null,
+  actor_name text not null,
+  action text not null,
+  target text not null,
+  detail text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_audit_logs_created
+  on public.audit_logs (created_at desc);
+
 -- Enable Row Level Security (prototype open policies for anon/service access)
 alter table public.patients enable row level security;
 alter table public.diary_entries enable row level security;
 alter table public.lab_reports enable row level security;
+alter table public.audit_logs enable row level security;
 
 do $$
 begin
@@ -75,5 +89,11 @@ begin
     select 1 from pg_policies where tablename = 'lab_reports' and policyname = 'prototype_all_lab_reports'
   ) then
     create policy prototype_all_lab_reports on public.lab_reports for all using (true) with check (true);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies where tablename = 'audit_logs' and policyname = 'prototype_all_audit_logs'
+  ) then
+    create policy prototype_all_audit_logs on public.audit_logs for all using (true) with check (true);
   end if;
 end $$;

@@ -1,4 +1,24 @@
-export type UserRole = "patient" | "doctor" | "caregiver" | "nfc";
+export type AuthRole = "patient" | "doctor" | "caregiver" | "admin";
+
+export type UserRole = "patient" | "doctor" | "caregiver" | "nfc" | "admin";
+
+export interface AuthSession {
+  role: AuthRole;
+  name: string;
+  identifier: string;
+  departmentOrRelation: string;
+  loggedInAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorRole: AuthRole;
+  actorName: string;
+  action: string;
+  target: string;
+  detail: string;
+  createdAt: string;
+}
 
 export type PatientTab = "diary" | "scanner" | "profile" | "medical-mode";
 

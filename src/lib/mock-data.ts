@@ -1,5 +1,7 @@
 import type {
   AppointmentRecord,
+  AuditLogEntry,
+  AuthRole,
   DiagnosisRecord,
   DiaryCategory,
   DiaryEntry,
@@ -9,6 +11,94 @@ import type {
   PreviousMedication,
   RedFlagAlert,
 } from "./types";
+
+export interface DemoAccount {
+  role: AuthRole;
+  roleLabel: string;
+  name: string;
+  identifier: string;
+  password: string;
+  departmentOrRelation: string;
+  description: string;
+}
+
+export const DEMO_ACCOUNTS: DemoAccount[] = [
+  {
+    role: "patient",
+    roleLabel: "ผู้ป่วย (Patient)",
+    name: "นภาวรรณ สุขสันต์",
+    identifier: "patient@medline.th",
+    password: "password123",
+    departmentOrRelation: "HN ML-2026-0841",
+    description: "บันทึกอาการประจำวัน สแกนใบผลตรวจ ตั้งค่า PDPA และเปิด Medical Mode",
+  },
+  {
+    role: "doctor",
+    roleLabel: "แพทย์ (Doctor)",
+    name: "พญ. ศิริพร วัฒนกุล",
+    identifier: "doctor@medline.th",
+    password: "password123",
+    departmentOrRelation: "อายุรกรรม · รพ.รามาธิบดี",
+    description: "อ่านเอกสารสรุป 1 หน้า A4 ไทม์ไลน์ AI และประวัติยาข้ามโรงพยาบาล",
+  },
+  {
+    role: "caregiver",
+    roleLabel: "ผู้ดูแล (Caregiver)",
+    name: "ธนพล สุขสันต์",
+    identifier: "caregiver@medline.th",
+    password: "password123",
+    departmentOrRelation: "ผู้ดูแลคุณสมชาย สุขสันต์ (68 ปี)",
+    description: "ติดตามค่าความดัน การทานยา และช่วยบันทึกอาการแทนผู้สูงอายุ",
+  },
+  {
+    role: "admin",
+    roleLabel: "ผู้ดูแลระบบ (Admin)",
+    name: "วรพจน์ ธรรมรักษ์",
+    identifier: "admin@medline.th",
+    password: "password123",
+    departmentOrRelation: "System Audit & PDPA Officer",
+    description: "ตรวจสอบ Audit Logs การเข้าถึงข้อมูล สถานะ Red Flags และความปลอดภัยระบบ",
+  },
+];
+
+export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
+  {
+    id: "aud-004",
+    actorRole: "patient",
+    actorName: "นภาวรรณ สุขสันต์",
+    action: "PDPA_VISIBILITY_UPDATE",
+    target: "ent-102 (บันทึกประจำเดือน)",
+    detail: "ตั้งค่าซ่อนรายการส่วนตัวไม่ให้แสดงในหน้าแพทย์ตามสิทธิ์ PDPA",
+    createdAt: "2026-12-26T08:32:00.000Z",
+  },
+  {
+    id: "aud-003",
+    actorRole: "doctor",
+    actorName: "พญ. ศิริพร วัฒนกุล",
+    action: "A4_SUMMARY_VIEW",
+    target: "HN ML-2026-0841",
+    detail: "เข้าดูเอกสารสรุป 1 หน้า A4 หลังผู้ป่วยยืนยันรหัส NFC PIN",
+    createdAt: "2026-12-26T08:15:00.000Z",
+  },
+  {
+    id: "aud-002",
+    actorRole: "caregiver",
+    actorName: "ธนพล สุขสันต์",
+    action: "CAREGIVER_LOG_CREATE",
+    target: "HN ML-2026-0219 (สมชาย สุขสันต์)",
+    detail: "บันทึกการทานยาลดความดันและค่าความดันเช้า 136/84 mmHg แทนผู้ป่วย",
+    createdAt: "2026-12-26T07:46:00.000Z",
+  },
+  {
+    id: "aud-001",
+    actorRole: "admin",
+    actorName: "วรพจน์ ธรรมรักษ์",
+    action: "SYSTEM_PDPA_CHECK",
+    target: "Supabase PHR Cluster (sin1)",
+    detail: "ตรวจสอบสถานะความยินยอม PDPA และบันทึกการสำรองข้อมูลประจำวัน",
+    createdAt: "2026-12-26T07:00:00.000Z",
+  },
+];
 
 export const CATEGORY_LABELS: Record<DiaryCategory, string> = {
   symptom: "อาการทั่วไป",
