@@ -38,8 +38,11 @@ async function main() {
   const sqlPath = path.resolve(process.cwd(), "supabase", "schema.sql");
   const sql = fs.readFileSync(sqlPath, "utf8");
 
+  const parsed = new URL(connStr);
+  parsed.searchParams.delete("sslmode");
+
   const client = new Client({
-    connectionString: connStr,
+    connectionString: parsed.toString(),
     ssl: { rejectUnauthorized: false },
   });
 
