@@ -8,8 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
-  Pause,
-  Play,
   Stethoscope,
   Video,
   X,
@@ -101,7 +99,6 @@ const CATEGORY_CARDS = [
 
 export function HomeHub() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const touchStartX = useRef<number | null>(null);
   const readerDialogRef = useRef<HTMLDialogElement>(null);
@@ -118,12 +115,11 @@ export function HomeHub() {
   };
 
   useEffect(() => {
-    if (!autoPlay) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % totalSlides);
     }, 6500);
     return () => clearInterval(timer);
-  }, [autoPlay, totalSlides]);
+  }, [totalSlides]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -220,63 +216,29 @@ export function HomeHub() {
                   </div>
                 </div>
 
-                {/* Clear Elderly-Friendly Slider Controls Bar */}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={goPrev}
-                      className="inline-flex h-10 items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                    >
-                      <ChevronLeft size={16} strokeWidth={1.5} />
-                      <span>ก่อนหน้า</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={goNext}
-                      className="inline-flex h-10 items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                    >
-                      <span>ถัดไป</span>
-                      <ChevronRight size={16} strokeWidth={1.5} />
-                    </button>
+                {/* Clean Slide Indicator Only */}
+                <div className="mt-8 flex items-center justify-between border-t border-[var(--border-hairline)] pt-5">
+                  <div className="flex items-center gap-2" role="tablist" aria-label="เลือกสไลด์">
+                    {HERO_SLIDES.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={idx === currentIndex}
+                        aria-label={`สไลด์ที่ ${idx + 1}`}
+                        onClick={() => setCurrentIndex(idx)}
+                        className={`h-2.5 rounded-full transition-all duration-150 ${
+                          idx === currentIndex
+                            ? "w-8 bg-[var(--accent)]"
+                            : "w-2.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]"
+                        }`}
+                      />
+                    ))}
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5" role="tablist" aria-label="เลือกสไลด์">
-                      {HERO_SLIDES.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={idx === currentIndex}
-                          aria-label={`สไลด์ที่ ${idx + 1}`}
-                          onClick={() => setCurrentIndex(idx)}
-                          className={`h-2.5 rounded-full transition-all duration-150 ${
-                            idx === currentIndex
-                              ? "w-7 bg-[var(--accent)]"
-                              : "w-2.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]"
-                          }`}
-                        />
-                      ))}
-                    </div>
-
-                    <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                      {currentIndex + 1} / {totalSlides}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => setAutoPlay((v) => !v)}
-                      aria-label={autoPlay ? "หยุดเลื่อนอัตโนมัติ" : "เล่นเลื่อนอัตโนมัติ"}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
-                    >
-                      {autoPlay ? (
-                        <Pause size={15} strokeWidth={1.5} />
-                      ) : (
-                        <Play size={15} strokeWidth={1.5} />
-                      )}
-                    </button>
-                  </div>
+                  <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                    {currentIndex + 1} / {totalSlides}
+                  </span>
                 </div>
               </div>
             </div>
