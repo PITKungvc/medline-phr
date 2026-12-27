@@ -186,7 +186,10 @@ export function LoginView({ onLogin }: LoginViewProps) {
                 </label>
                 <input
                   id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
@@ -203,7 +206,9 @@ export function LoginView({ onLogin }: LoginViewProps) {
                 </label>
                 <input
                   id="login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -212,7 +217,11 @@ export function LoginView({ onLogin }: LoginViewProps) {
               </div>
 
               {error && (
-                <p className="rounded-lg border border-[rgba(220,38,38,0.22)] bg-[var(--critical-soft)] px-3 py-2 text-xs text-[var(--critical)]">
+                <p
+                  role="alert"
+                  aria-live="polite"
+                  className="rounded-lg border border-[rgba(220,38,38,0.22)] bg-[var(--critical-soft)] px-3 py-2 text-xs text-[var(--critical)]"
+                >
                   {error}
                 </p>
               )}

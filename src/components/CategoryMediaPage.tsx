@@ -43,7 +43,7 @@ export function CategoryMediaPage({
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <SiteNavbar />
 
-      <main className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 space-y-8">
+      <main id="main-content" className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 space-y-8">
         {/* Page Header + Search */}
         <div className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -66,13 +66,17 @@ export function CategoryMediaPage({
             <Search
               size={16}
               strokeWidth={1.5}
+              aria-hidden="true"
               className="pointer-events-none absolute left-3.5 top-3 text-[var(--text-muted)]"
             />
             <input
               type="search"
+              name="category-search"
+              aria-label="ค้นหาในหมวดนี้"
+              autoComplete="off"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="ค้นหาในหมวดนี้"
+              placeholder="ค้นหาในหมวดนี้…"
               className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
@@ -87,12 +91,15 @@ export function CategoryMediaPage({
               onClick={() => openReader(item)}
               className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-colors duration-150 hover:border-[var(--accent)]"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] ring-1 ring-inset ring-black/6">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  width={640}
+                  height={400}
+                  loading="lazy"
+                  className="card-media-img h-full w-full object-cover"
                 />
                 {category === "video" && (
                   <span className="absolute bottom-3 left-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--accent)] shadow-sm">

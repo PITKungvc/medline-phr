@@ -24,7 +24,7 @@
   --critical: #dc2626;
   --critical-soft: rgba(220, 38, 38, 0.08);
 
-  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -38,17 +38,29 @@
   border-color: var(--border-hairline);
 }
 
+html {
+  scroll-behavior: smooth;
+  text-underline-offset: 3px;
+}
+
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
+  caret-color: var(--accent);
   font-feature-settings: "cv02", "cv03", "cv04";
+  -webkit-tap-highlight-color: rgba(15, 118, 110, 0.12);
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native <dialog> modal scroll containment & styling (Modern Web Guidance) */
+/* Native <dialog> modal scroll containment & subtle scale-fade entry */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -57,9 +69,19 @@ dialog:modal {
   border-radius: 16px;
   background: var(--bg-card);
   color: var(--text-primary);
-  box-shadow: 0 12px 32px rgba(26, 29, 30, 0.12);
+  box-shadow: 0 14px 36px rgba(26, 29, 30, 0.14);
   max-width: min(560px, calc(100vw - 32px));
   width: 100%;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms var(--ease-ui), transform 220ms var(--ease-ui);
+}
+
+@starting-style {
+  dialog:modal {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 dialog::backdrop {
@@ -74,7 +96,7 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
-/* Smooth Hero Text Fade Animation */
+/* Smooth Hero Text Fade */
 @keyframes heroTextFade {
   from {
     opacity: 0;
@@ -85,7 +107,37 @@ dialog::backdrop {
 }
 
 .animate-hero-fade {
-  animation: heroTextFade 420ms var(--ease-ui) both;
+  animation: heroTextFade 360ms var(--ease-ui) both;
+}
+
+/* Gate image hover zoom to fine pointers so touch devices never get stuck hover */
+.card-media-img {
+  transition: transform 280ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .card-media-img {
+    transform: scale(1.03);
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-slide-track {
+    transition-duration: 0ms !important;
+  }
+
+  .animate-hero-fade {
+    animation-duration: 180ms;
+  }
+
+  .card-media-img {
+    transition: none;
+  }
 }
 
 /* Clean 1-page A4 print layout */

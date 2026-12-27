@@ -16,7 +16,6 @@ interface HeroSlide {
   id: string;
   image: string;
   alt: string;
-  eyebrow: string;
   title: string;
   subtitle: string;
   ctaLabel: string;
@@ -28,7 +27,6 @@ const HERO_SLIDES: HeroSlide[] = [
     id: "slide-1",
     image: "/hero/slide-1.jpg",
     alt: "ผู้สูงอายุและคนในครอบครัวดูข้อมูลสุขภาพร่วมกันในบ้าน",
-    eyebrow: "ใช้งานง่ายสำหรับผู้สูงอายุและครอบครัว",
     title: "จดอาการง่ายๆ ที่บ้าน ไม่ต้องกลัวลืมตอนพบแพทย์",
     subtitle:
       "บันทึกอาการประจำวันด้วยตัวอักษรอ่านชัด หรือให้ลูกหลานช่วยบันทึกแทนได้ทุกวัน",
@@ -39,7 +37,6 @@ const HERO_SLIDES: HeroSlide[] = [
     id: "slide-2",
     image: "/hero/slide-2.jpg",
     alt: "แพทย์อธิบายเอกสารสรุปประวัติสุขภาพ 1 หน้า A4 ให้ผู้ป่วยสูงอายุ",
-    eyebrow: "Medical Mode · เอกสาร 1 หน้า A4",
     title: "สรุปประวัติชัดเจน ให้แพทย์เข้าใจทันทีที่เปลี่ยนโรงพยาบาล",
     subtitle:
       "AI ช่วยเรียบเรียงอาการ ผลตรวจ และยาเดิมเป็นรายงาน 1 หน้ากระดาษ ลดการเล่าประวัติซ้ำ",
@@ -50,7 +47,6 @@ const HERO_SLIDES: HeroSlide[] = [
     id: "slide-3",
     image: "/hero/slide-3.jpg",
     alt: "ผู้ใช้งานแตะบัตร NFC เพื่อเปิดประวัติสุขภาพที่แผนกต้อนรับโรงพยาบาล",
-    eyebrow: "NFC Health Pass · ปลอดภัยตามสิทธิ์ PDPA",
     title: "แตะบัตรครั้งเดียว ส่งต่อข้อมูลได้เร็วและปลอดภัย",
     subtitle:
       "ป้องกันข้อมูลด้วยรหัส PIN หรือลากเส้น พร้อมโหมดฉุกเฉินแสดงหมู่เลือดและประวัติแพ้ยา",
@@ -126,6 +122,11 @@ export function HomeHub() {
     else if (delta < -45) goNext();
   };
 
+  const handleHeroKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") goPrev();
+    else if (e.key === "ArrowRight") goNext();
+  };
+
   const openReader = (item: MediaItem) => {
     setSelectedMedia(item);
     readerDialogRef.current?.showModal();
@@ -141,10 +142,11 @@ export function HomeHub() {
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <SiteNavbar />
 
-      <main>
+      <main id="main-content">
         {/* HERO CAROUSEL — Sliding Images + Fading Copy */}
         <section
           aria-label="สไลด์แนะนำ MedLine"
+          onKeyDown={handleHeroKeyDown}
           className="mx-auto max-w-[1200px] px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
         >
           <div
@@ -154,17 +156,21 @@ export function HomeHub() {
           >
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Sliding Photo Track */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] lg:col-span-7 lg:aspect-auto lg:min-h-[430px]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] ring-1 ring-inset ring-black/6 lg:col-span-7 lg:aspect-auto lg:min-h-[430px]">
                 <div
-                  className="flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="hero-slide-track flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
                   style={{ transform: `translateX(-${currentIndex * 100}%)` }}
                 >
-                  {HERO_SLIDES.map((slide) => (
+                  {HERO_SLIDES.map((slide, idx) => (
                     <div key={slide.id} className="h-full w-full shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={slide.image}
                         alt={slide.alt}
+                        width={960}
+                        height={600}
+                        fetchPriority={idx === 0 ? "high" : "auto"}
+                        loading={idx === 0 ? "eager" : "lazy"}
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -176,29 +182,29 @@ export function HomeHub() {
                   type="button"
                   onClick={goPrev}
                   aria-label="ภาพก่อนหน้า"
-                  className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm transition-colors duration-150 hover:bg-white active:scale-[0.97]"
+                  className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm transition-[transform,background-color] duration-150 hover:bg-white active:scale-[0.95]"
                 >
-                  <ChevronLeft size={22} strokeWidth={1.75} />
+                  <ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={goNext}
                   aria-label="ภาพถัดไป"
-                  className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm transition-colors duration-150 hover:bg-white active:scale-[0.97]"
+                  className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm transition-[transform,background-color] duration-150 hover:bg-white active:scale-[0.95]"
                 >
-                  <ChevronRight size={22} strokeWidth={1.75} />
+                  <ChevronRight size={22} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Fading Copy Panel */}
+              {/* Fading Copy Panel (stable min-height prevents dots from shifting) */}
               <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
-                <div key={activeSlide.id} className="animate-hero-fade space-y-4">
-                  <p className="font-mono text-xs font-medium text-[var(--accent)]">
-                    {activeSlide.eyebrow}
-                  </p>
-
-                  <h1 className="text-2xl font-medium tracking-tight text-[var(--text-primary)] leading-[1.25] sm:text-3xl">
+                <div
+                  key={activeSlide.id}
+                  aria-live="polite"
+                  className="animate-hero-fade flex min-h-[220px] flex-col justify-center space-y-4"
+                >
+                  <h1 className="text-balance text-2xl font-medium tracking-tight text-[var(--text-primary)] leading-[1.25] sm:text-3xl">
                     {activeSlide.title}
                   </h1>
 
@@ -209,10 +215,10 @@ export function HomeHub() {
                   <div className="pt-2">
                     <Link
                       href={activeSlide.ctaHref}
-                      className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-base font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+                      className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-base font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
                     >
                       <span>{activeSlide.ctaLabel}</span>
-                      <ArrowRight size={18} strokeWidth={1.5} />
+                      <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -228,7 +234,7 @@ export function HomeHub() {
                         aria-selected={idx === currentIndex}
                         aria-label={`สไลด์ที่ ${idx + 1}`}
                         onClick={() => setCurrentIndex(idx)}
-                        className={`h-2.5 rounded-full transition-all duration-200 ${
+                        className={`h-2.5 rounded-full transition-[width,background-color] duration-200 ${
                           idx === currentIndex
                             ? "w-8 bg-[var(--accent)]"
                             : "w-2.5 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]"
@@ -249,7 +255,7 @@ export function HomeHub() {
         {/* 4 VISUAL-FIRST CATEGORY CARDS */}
         <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <h2 className="text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+            <h2 className="text-balance text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
               เลือกหมวดสื่อการแพทย์และคู่มือ
             </h2>
           </div>
@@ -259,19 +265,22 @@ export function HomeHub() {
               <Link
                 key={card.href}
                 href={card.href}
-                className="group overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] transition-colors duration-150 hover:border-[var(--accent)]"
+                className="group overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] transition-[transform,border-color] duration-150 hover:border-[var(--accent)] active:scale-[0.99]"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] ring-1 ring-inset ring-black/6">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={card.image}
                     alt={card.title}
-                    className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    className="card-media-img h-full w-full object-cover"
                   />
                 </div>
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-medium text-[var(--text-primary)]">
+                    <h3 className="min-w-0 truncate text-base font-medium text-[var(--text-primary)]">
                       {card.title}
                     </h3>
                     <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
@@ -288,7 +297,7 @@ export function HomeHub() {
         <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-card)]/60 py-14">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-end justify-between gap-4">
-              <h2 className="text-xl font-medium text-[var(--text-primary)]">
+              <h2 className="text-balance text-xl font-medium text-[var(--text-primary)]">
                 สื่อแนะนำสำหรับเริ่มต้น
               </h2>
               <Link
@@ -296,7 +305,7 @@ export function HomeHub() {
                 className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline"
               >
                 <span>ดูทั้งหมด</span>
-                <ArrowRight size={15} strokeWidth={1.5} />
+                <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
               </Link>
             </div>
 
@@ -306,17 +315,23 @@ export function HomeHub() {
                   key={item.id}
                   type="button"
                   onClick={() => openReader(item)}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-colors duration-150 hover:border-[var(--accent)]"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] text-left transition-[transform,border-color] duration-150 hover:border-[var(--accent)] active:scale-[0.99]"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8e5dd] ring-1 ring-inset ring-black/6">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      width={640}
+                      height={400}
+                      loading="lazy"
+                      className="card-media-img h-full w-full object-cover"
                     />
                     {item.category === "video" && (
-                      <span className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--accent)] shadow-sm">
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--accent)] shadow-sm"
+                      >
                         <Play size={15} strokeWidth={1.75} />
                       </span>
                     )}
@@ -339,7 +354,7 @@ export function HomeHub() {
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-page)] py-10">
           <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div>
-              <p className="text-base font-medium text-[var(--text-primary)]">
+              <p className="text-base font-medium text-[var(--text-primary)]" translate="no">
                 MedLine Personal Health Record
               </p>
               <p className="mt-0.5 text-sm text-[var(--text-muted)]">
@@ -348,10 +363,10 @@ export function HomeHub() {
             </div>
             <Link
               href="/app"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 text-sm font-medium text-white hover:bg-[#2d3234]"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[#2d3234] active:scale-[0.97]"
             >
               <span>เข้าสู่ระบบ MedLine</span>
-              <ArrowRight size={15} strokeWidth={1.5} />
+              <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
         </footer>
@@ -366,15 +381,17 @@ export function HomeHub() {
               <img
                 src={selectedMedia.image}
                 alt={selectedMedia.title}
+                width={640}
+                height={360}
                 className="h-full w-full object-cover"
               />
               <button
                 type="button"
                 onClick={() => readerDialogRef.current?.close()}
                 aria-label="ปิดหน้าต่าง"
-                className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm hover:bg-white"
+                className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-card)]/95 text-[var(--text-primary)] shadow-sm transition-[transform,background-color] duration-150 hover:bg-white active:scale-[0.95]"
               >
-                <X size={18} strokeWidth={1.5} />
+                <X size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
@@ -384,7 +401,7 @@ export function HomeHub() {
               </p>
               <h1
                 id="home-reader-title"
-                className="mt-1 text-lg font-medium text-[var(--text-primary)]"
+                className="mt-1 text-balance text-lg font-medium text-[var(--text-primary)]"
               >
                 {selectedMedia.title}
               </h1>
@@ -403,16 +420,16 @@ export function HomeHub() {
                 <button
                   type="button"
                   onClick={() => readerDialogRef.current?.close()}
-                  className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                  className="inline-flex h-10 items-center rounded-lg border border-[var(--border-hairline)] px-4 text-sm text-[var(--text-secondary)] transition-[transform,background-color] duration-150 hover:bg-[var(--bg-raised)] active:scale-[0.97]"
                 >
                   ปิด
                 </button>
                 <Link
                   href="/app"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
                 >
                   <span>เปิดใช้งานในแอป</span>
-                  <ArrowRight size={15} strokeWidth={1.5} />
+                  <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
                 </Link>
               </div>
             </div>
