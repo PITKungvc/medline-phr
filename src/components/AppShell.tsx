@@ -38,6 +38,7 @@ import { DoctorView } from "./DoctorView";
 import { CaregiverView } from "./CaregiverView";
 import { NfcSecurityView } from "./NfcSecurityView";
 import { AdminView } from "./AdminView";
+import { BrandLogo } from "./BrandLogo";
 
 const SESSION_STORAGE_KEY = "medline_phr_session_v1";
 
@@ -269,9 +270,7 @@ export function AppShell() {
       {/* Mobile Header */}
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] px-4 lg:hidden">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
-            ML
-          </span>
+          <BrandLogo size={30} />
           <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
         </div>
         <button
@@ -292,9 +291,7 @@ export function AppShell() {
       >
         <div>
           <div className="hidden items-center gap-2.5 px-2 py-1 lg:flex">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
-              ML
-            </span>
+            <BrandLogo size={32} />
             <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
           </div>
 

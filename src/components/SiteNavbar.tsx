@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 export const SITE_NAV_LINKS = [
   { href: "/", label: "หน้าแรก" },
@@ -29,9 +30,7 @@ export function SiteNavbar() {
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/95 backdrop-blur-sm lg:static lg:bg-transparent lg:backdrop-blur-none">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:h-16 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5" translate="no">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
-              ML
-            </span>
+            <BrandLogo size={34} />
             <span className="text-base font-medium tracking-tight text-[var(--text-primary)]">
               MedLine
             </span>

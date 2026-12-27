@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { AuthRole, AuthSession } from "@/lib/types";
 import { DEMO_ACCOUNTS } from "@/lib/mock-data";
+import { BrandLogo } from "./BrandLogo";
 
 interface LoginViewProps {
   onLogin: (session: AuthSession) => void;
@@ -82,9 +83,7 @@ export function LoginView({ onLogin }: LoginViewProps) {
         <section className="lg:col-span-7 space-y-6">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-medium text-white">
-                ML
-              </span>
+              <BrandLogo size={36} />
               <div>
                 <p className="text-base font-medium leading-none text-[var(--text-primary)]">
                   MedLine
