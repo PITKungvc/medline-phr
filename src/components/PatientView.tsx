@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   FileSearch,
+  FileText,
   Mic,
   MicOff,
   Plus,
@@ -22,6 +23,7 @@ import {
   ShieldCheck,
   Stethoscope,
   Upload,
+  X,
 } from "lucide-react";
 import type {
   DiaryCategory,
@@ -115,6 +117,7 @@ export function PatientView({
   const [expandedId, setExpandedId] = useState<string | null>(entries[0]?.id ?? null);
   const [isListening, setIsListening] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState("");
+  const a4PreviewDialogRef = useRef<HTMLDialogElement>(null);
 
   const startThaiVoiceInput = () => {
     setVoiceNotice("");
@@ -425,7 +428,13 @@ export function PatientView({
 
           <button
             type="button"
-            onClick={() => onChangeTab("medical-mode")}
+            onClick={() => {
+              if (activeTab === "medical-mode") {
+                a4PreviewDialogRef.current?.showModal();
+              } else {
+                onChangeTab("medical-mode");
+              }
+            }}
             className={`inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${triageStyles.btn}`}
           >
             ดูตัวอย่างใบสรุปที่แพทย์จะเห็น
@@ -981,14 +990,14 @@ export function PatientView({
         </div>
       )}
 
-      {/* TAB 4: LIVE DOCTOR VIEW PREVIEW (PDPA Transparency) */}
+      {/* TAB 4: MEDICAL MODE (Clean PDPA Selector + On-Demand A4 Dialog Preview) */}
       {activeTab === "medical-mode" && (
-        <div className="space-y-5">
+        <div className="no-print space-y-5">
           {/* Header & Actions */}
-          <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-medium text-[var(--text-primary)]">
-                ตัวอย่างเอกสาร A4 ที่แพทย์จะได้เห็น
+                โหมดพบแพทย์ (เลือกข้อมูลก่อนส่งต่อ)
               </h2>
               <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
                 เปิดสิทธิ์ {visibleEntries.length}/{entries.length} รายการ (ซ่อน {hiddenCount} รายการ)
@@ -1005,213 +1014,242 @@ export function PatientView({
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => a4PreviewDialogRef.current?.showModal()}
                 className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
               >
-                <Printer size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span>พิมพ์ A4</span>
+                <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>เปิดดูตัวอย่างเอกสาร A4</span>
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left (4 cols): Quick PDPA Toggle List */}
-            <aside className="no-print lg:col-span-4">
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
-                <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-4 py-3.5">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                    เลือกข้อมูลที่ให้แพทย์เห็น
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                    กดสลับเปิด-ปิดแล้วดูผลบนใบ A4 ด้านขวาได้ทันที
-                  </p>
-                </div>
+          {/* Single Clean PDPA Toggle Card */}
+          <div className="max-w-3xl overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+            <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-5 py-4">
+              <h3 className="text-sm font-medium text-[var(--text-primary)]">
+                เลือกข้อมูลที่ให้แพทย์เห็น
+              </h3>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                เปิดหรือซ่อนแต่ละรายการได้ตามต้องการ แล้วกดปุ่ม “เปิดดูตัวอย่างเอกสาร A4” เพื่อตรวจเช็กก่อนยื่นให้แพทย์
+              </p>
+            </div>
 
-                <ul className="divide-y divide-[var(--border-hairline)]">
-                  {entries.map((entry) => (
-                    <li
-                      key={entry.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3"
+            <ul className="divide-y divide-[var(--border-hairline)]">
+              {entries.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 px-5 py-3.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`truncate text-sm font-medium ${
+                        entry.visibleToDoctor
+                          ? "text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] line-through"
+                      }`}
                     >
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`truncate text-xs font-medium ${
-                            entry.visibleToDoctor
-                              ? "text-[var(--text-primary)]"
-                              : "text-[var(--text-muted)] line-through"
-                          }`}
-                        >
-                          {entry.title}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                          {entry.date} · {CATEGORY_LABELS[entry.category]}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => onToggleVisibility(entry.id)}
-                        aria-label={entry.visibleToDoctor ? "ซ่อนจากแพทย์" : "แสดงต่อแพทย์"}
-                        aria-pressed={entry.visibleToDoctor}
-                        className={`inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 text-xs transition-colors duration-150 ${
-                          entry.visibleToDoctor
-                            ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                            : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:bg-[var(--bg-raised)]"
-                        }`}
-                      >
-                        {entry.visibleToDoctor ? (
-                          <>
-                            <Eye size={14} strokeWidth={1.5} aria-hidden="true" />
-                            <span>เปิด</span>
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff size={14} strokeWidth={1.5} aria-hidden="true" />
-                            <span>ซ่อน</span>
-                          </>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-
-                {hiddenCount > 0 && (
-                  <p className="border-t border-[var(--border-hairline)] px-4 py-3 text-xs text-[var(--text-muted)]">
-                    รายการที่ตั้งค่าซ่อน ({hiddenCount} รายการ) จะไม่แสดงในหน้าของแพทย์
-                  </p>
-                )}
-              </div>
-            </aside>
-
-            {/* Right (8 cols): Live 1-Page A4 Preview Sheet */}
-            <article className="print-a4-sheet lg:col-span-8 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 shadow-[var(--card-shadow)] sm:p-8">
-              <header className="flex flex-col gap-2 border-b-2 border-[var(--text-primary)] pb-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="font-mono text-xs text-[var(--accent)]">
-                    MedLine Clinical Summary · A4 (Preview)
-                  </p>
-                  <h3 className="mt-1 text-xl font-medium text-[var(--text-primary)]">
-                    {patient.fullName}
-                  </h3>
-                  <p className="mt-0.5 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
-                    HN {patient.hn} · {patient.age} ปี ({patient.gender}) · {patient.bloodType}
-                  </p>
-                </div>
-                <div className="text-left sm:text-right">
-                  <p className="inline-flex items-center gap-1 text-xs text-[var(--accent)]">
-                    <ShieldCheck size={14} strokeWidth={1.5} aria-hidden="true" />
-                    PDPA Consented
-                  </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                    {patient.primaryHospital ?? "MedLine Network"}
-                  </p>
-                </div>
-              </header>
-
-              {/* Allergies + Conditions */}
-              <div className="mt-4 grid grid-cols-1 gap-4 border-b border-[var(--border-hairline)] pb-4 text-xs sm:grid-cols-2">
-                <div>
-                  <span className="font-mono text-[var(--critical)]">ประวัติแพ้ยา</span>
-                  <p className="mt-1 font-medium text-[var(--text-primary)]">
-                    {patient.allergies.join(" · ")}
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-[var(--text-muted)]">โรคประจำตัว</span>
-                  <p className="mt-1 text-[var(--text-primary)]">
-                    {patient.chronicConditions.join(" · ")}
-                  </p>
-                </div>
-              </div>
-
-              {redFlags.length > 0 && (
-                <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[rgba(220,38,38,0.28)] bg-[#fff5f5] p-3 text-xs">
-                  <AlertTriangle
-                    size={15}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-[var(--critical)]"
-                  />
-                  <div>
-                    <span className="font-medium text-[var(--critical)]">
-                      Red Flag: {redFlags[0].title}
-                    </span>
-                    <p className="mt-0.5 text-[var(--text-primary)]">{redFlags[0].reason}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Visible Timeline */}
-              <section className="mt-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="font-mono text-xs text-[var(--text-muted)]">
-                    1. ประวัติอาการล่าสุด
-                  </h4>
-                  {hiddenCount > 0 && (
-                    <span className="text-[11px] text-[var(--text-muted)]">
-                      รายการที่ตั้งค่าซ่อน ({hiddenCount} รายการ) จะไม่แสดงในหน้าของแพทย์
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-2 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                  {visibleEntries.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="grid grid-cols-1 gap-1 py-3 text-xs sm:grid-cols-12 sm:gap-3"
-                    >
-                      <div className="font-mono text-[var(--text-muted)] tabular-nums sm:col-span-3">
-                        {entry.date} {entry.time}
-                      </div>
-                      <div className="sm:col-span-9">
-                        <p className="font-medium text-[var(--text-primary)]">
-                          {entry.title}
-                        </p>
-                        <p className="mt-0.5 text-[var(--text-secondary)] leading-relaxed">
-                          {entry.clinicalSummary}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                  {visibleEntries.length === 0 && (
-                    <p className="py-4 text-xs text-[var(--text-muted)]">
-                      ยังไม่มีรายการที่เปิดสิทธิ์ให้แพทย์ดู
+                      {entry.title}
                     </p>
-                  )}
-                </div>
-              </section>
+                    <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                      {entry.date} · {CATEGORY_LABELS[entry.category]}
+                    </p>
+                  </div>
 
-              {/* Labs */}
-              {labReports.length > 0 && (
-                <section className="mt-5">
-                  <h4 className="font-mono text-xs text-[var(--text-muted)]">
-                    2. ผลตรวจทางห้องปฏิบัติการล่าสุด
-                  </h4>
-                  <ul className="mt-2 space-y-2 text-xs">
-                    {labReports.slice(0, 2).map((lab) => (
-                      <li key={lab.id} className="flex flex-col gap-0.5">
-                        <span className="font-medium text-[var(--text-primary)]">
-                          {lab.title} ({lab.hospital} · {lab.date})
-                        </span>
-                        <span className="text-[var(--text-secondary)]">{lab.aiSummary}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+                  <button
+                    type="button"
+                    onClick={() => onToggleVisibility(entry.id)}
+                    aria-label={entry.visibleToDoctor ? "ซ่อนจากแพทย์" : "แสดงต่อแพทย์"}
+                    aria-pressed={entry.visibleToDoctor}
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
+                      entry.visibleToDoctor
+                        ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-muted)] hover:bg-[var(--bg-raised)]"
+                    }`}
+                  >
+                    {entry.visibleToDoctor ? (
+                      <>
+                        <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <span>เปิด</span>
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <span>ซ่อน</span>
+                      </>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
 
-              <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-muted)]">
-                <span>
-                  สรุปจากบันทึกของผู้ป่วยเพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค
-                </span>
-                <span className="font-mono tabular-nums">
-                  ชีพจรล่าสุด {latestVital.heartRateBpm} bpm · นอน {latestVital.sleepHours.toFixed(1)} ชม.
-                </span>
-              </footer>
-            </article>
+            {hiddenCount > 0 && (
+              <p className="border-t border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-5 py-3 text-xs text-[var(--text-muted)]">
+                รายการที่ตั้งค่าซ่อน ({hiddenCount} รายการ) จะไม่แสดงในหน้าของแพทย์
+              </p>
+            )}
           </div>
         </div>
       )}
+
+      {/* Native <dialog> A4 Doctor Preview Modal */}
+      <dialog
+        ref={a4PreviewDialogRef}
+        aria-labelledby="a4-preview-dialog-title"
+        className="!max-w-[min(860px,calc(100vw-24px))]"
+      >
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-card)] px-5 py-3.5">
+          <h2
+            id="a4-preview-dialog-title"
+            className="text-base font-medium text-[var(--text-primary)]"
+          >
+            ตัวอย่างเอกสาร A4 ที่แพทย์จะได้เห็น
+          </h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 text-xs font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
+            >
+              <Printer size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>พิมพ์ A4</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => a4PreviewDialogRef.current?.close()}
+              aria-label="ปิดหน้าต่าง"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+            >
+              <X size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>ปิด</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="max-h-[82vh] overflow-y-auto bg-[var(--bg-page)] p-4 sm:p-6">
+          <article className="print-a4-sheet mx-auto max-w-[760px] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+            <header className="flex flex-col gap-2 border-b-2 border-[var(--text-primary)] pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="font-mono text-xs text-[var(--accent)]">
+                  MedLine Clinical Summary · A4 (Preview)
+                </p>
+                <h3 className="mt-1 text-xl font-medium text-[var(--text-primary)]">
+                  {patient.fullName}
+                </h3>
+                <p className="mt-0.5 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                  HN {patient.hn} · {patient.age} ปี ({patient.gender}) · {patient.bloodType}
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="inline-flex items-center gap-1 text-xs text-[var(--accent)]">
+                  <ShieldCheck size={14} strokeWidth={1.5} aria-hidden="true" />
+                  PDPA Consented
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  {patient.primaryHospital ?? "MedLine Network"}
+                </p>
+              </div>
+            </header>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 border-b border-[var(--border-hairline)] pb-4 text-xs sm:grid-cols-2">
+              <div>
+                <span className="font-mono text-[var(--critical)]">ประวัติแพ้ยา</span>
+                <p className="mt-1 font-medium text-[var(--text-primary)]">
+                  {patient.allergies.join(" · ")}
+                </p>
+              </div>
+              <div>
+                <span className="font-mono text-[var(--text-muted)]">โรคประจำตัว</span>
+                <p className="mt-1 text-[var(--text-primary)]">
+                  {patient.chronicConditions.join(" · ")}
+                </p>
+              </div>
+            </div>
+
+            {redFlags.length > 0 && (
+              <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-[rgba(185,28,28,0.35)] bg-[#fff5f5] p-3 text-xs">
+                <AlertTriangle
+                  size={15}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0 text-[var(--critical)]"
+                />
+                <div>
+                  <span className="font-medium text-[var(--critical)]">
+                    Red Flag: {redFlags[0].title}
+                  </span>
+                  <p className="mt-0.5 text-[var(--text-primary)]">{redFlags[0].reason}</p>
+                </div>
+              </div>
+            )}
+
+            <section className="mt-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-mono text-xs text-[var(--text-muted)]">
+                  1. ประวัติอาการล่าสุด
+                </h4>
+                {hiddenCount > 0 && (
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    รายการที่ตั้งค่าซ่อน ({hiddenCount} รายการ) จะไม่แสดงในหน้าของแพทย์
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-2 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                {visibleEntries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="grid grid-cols-1 gap-1 py-3 text-xs sm:grid-cols-12 sm:gap-3"
+                  >
+                    <div className="font-mono text-[var(--text-muted)] tabular-nums sm:col-span-3">
+                      {entry.date} {entry.time}
+                    </div>
+                    <div className="sm:col-span-9">
+                      <p className="font-medium text-[var(--text-primary)]">
+                        {entry.title}
+                      </p>
+                      <p className="mt-0.5 text-[var(--text-secondary)] leading-relaxed">
+                        {entry.clinicalSummary}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                {visibleEntries.length === 0 && (
+                  <p className="py-4 text-xs text-[var(--text-muted)]">
+                    ยังไม่มีรายการที่เปิดสิทธิ์ให้แพทย์ดู
+                  </p>
+                )}
+              </div>
+            </section>
+
+            {labReports.length > 0 && (
+              <section className="mt-5">
+                <h4 className="font-mono text-xs text-[var(--text-muted)]">
+                  2. ผลตรวจทางห้องปฏิบัติการล่าสุด
+                </h4>
+                <ul className="mt-2 space-y-2 text-xs">
+                  {labReports.slice(0, 2).map((lab) => (
+                    <li key={lab.id} className="flex flex-col gap-0.5">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {lab.title} ({lab.hospital} · {lab.date})
+                      </span>
+                      <span className="text-[var(--text-secondary)]">{lab.aiSummary}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-muted)]">
+              <span>
+                สรุปจากบันทึกของผู้ป่วยเพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค
+              </span>
+              <span className="font-mono tabular-nums">
+                ชีพจรล่าสุด {latestVital.heartRateBpm} bpm · นอน {latestVital.sleepHours.toFixed(1)} ชม.
+              </span>
+            </footer>
+          </article>
+        </div>
+      </dialog>
     </div>
   );
 }
