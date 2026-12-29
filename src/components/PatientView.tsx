@@ -58,11 +58,37 @@ interface PatientViewProps {
 }
 
 const SEVERITY_DOT: Record<number, string> = {
-  1: "bg-[#9ca3af]",
-  2: "bg-[#0f766e]",
-  3: "bg-[#b45309]",
-  4: "bg-[#dc2626]",
-  5: "bg-[#dc2626]",
+  1: "bg-[#15803D]",
+  2: "bg-[#65A30D]",
+  3: "bg-[#CA8A04]",
+  4: "bg-[#EA580C]",
+  5: "bg-[#B91C1C]",
+};
+
+const SEVERITY_BUTTON_STYLES: Record<
+  1 | 2 | 3 | 4 | 5,
+  { active: string; idle: string }
+> = {
+  1: {
+    active: "border-[#15803D] bg-[#15803D] text-white ring-2 ring-[#15803D]/30",
+    idle: "border-[#86EFAC] bg-[#ECFDF3] text-[#166534] hover:bg-[#DCFCE7]",
+  },
+  2: {
+    active: "border-[#65A30D] bg-[#65A30D] text-white ring-2 ring-[#65A30D]/30",
+    idle: "border-[#BEF264] bg-[#F7FEE7] text-[#3F6212] hover:bg-[#ECFCCB]",
+  },
+  3: {
+    active: "border-[#CA8A04] bg-[#CA8A04] text-white ring-2 ring-[#CA8A04]/30",
+    idle: "border-[#FCD34D] bg-[#FEF9C3] text-[#92400E] hover:bg-[#FEF08A]",
+  },
+  4: {
+    active: "border-[#EA580C] bg-[#EA580C] text-white ring-2 ring-[#EA580C]/30",
+    idle: "border-[#FDBA74] bg-[#FFEDD5] text-[#9A3412] hover:bg-[#FED7AA]",
+  },
+  5: {
+    active: "border-[#B91C1C] bg-[#B91C1C] text-white ring-2 ring-[#B91C1C]/30",
+    idle: "border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]",
+  },
 };
 
 export function PatientView({
@@ -517,11 +543,12 @@ export function PatientView({
                       <button
                         key={lvl}
                         type="button"
+                        aria-pressed={severity === lvl}
                         onClick={() => setSeverity(lvl)}
-                        className={`h-8 w-8 rounded-lg border font-mono text-xs tabular-nums transition-colors duration-150 ${
+                        className={`h-9 w-9 rounded-lg border font-mono text-xs font-semibold tabular-nums transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.95] ${
                           severity === lvl
-                            ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
-                            : "border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                            ? SEVERITY_BUTTON_STYLES[lvl].active
+                            : SEVERITY_BUTTON_STYLES[lvl].idle
                         }`}
                       >
                         {lvl}
