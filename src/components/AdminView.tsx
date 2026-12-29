@@ -96,7 +96,7 @@ export function AdminView({
 
       {/* 4 Clean KPI Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 shadow-[var(--card-shadow)]">
           <p className="text-xs text-[var(--text-muted)]">ผู้ป่วยทั้งหมด</p>
           <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
             {patients.length}
@@ -106,7 +106,7 @@ export function AdminView({
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 shadow-[var(--card-shadow)]">
           <p className="text-xs text-[var(--text-muted)]">ผู้ป่วยมีอาการเสี่ยง</p>
           <p
             className={`mt-1.5 font-mono text-2xl font-medium tabular-nums ${
@@ -118,7 +118,7 @@ export function AdminView({
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">ตรวจพบโดย AI</p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 shadow-[var(--card-shadow)]">
           <p className="text-xs text-[var(--text-muted)]">ซ่อนตามสิทธิ์ PDPA</p>
           <p className="mt-1.5 font-mono text-2xl font-medium tabular-nums">
             {hiddenCount}
@@ -126,7 +126,7 @@ export function AdminView({
           <p className="mt-0.5 text-xs text-[var(--positive)]">Consent ครบทุกราย</p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 shadow-[var(--card-shadow)]">
           <p className="text-xs text-[var(--text-muted)]">ฐานข้อมูล</p>
           <p className="mt-1.5 font-mono text-lg font-medium">
             {dataSource === "supabase" ? "Supabase" : "Local Mock"}
@@ -138,8 +138,8 @@ export function AdminView({
       </div>
 
       {/* Audit Logs Table */}
-      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
-        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
             {(["all", "patient", "doctor", "caregiver", "admin"] as const).map((r) => (
               <button
@@ -168,7 +168,7 @@ export function AdminView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหา Audit Log"
-              className="h-9 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-page)] pl-8 pr-3 text-xs text-[var(--text-primary)]"
+              className="h-9 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] pl-8 pr-3 text-xs text-[var(--text-primary)] focus:bg-white"
             />
           </div>
         </div>

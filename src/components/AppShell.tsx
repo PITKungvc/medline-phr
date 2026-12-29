@@ -269,10 +269,12 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       {/* Mobile Header */}
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] px-4 lg:hidden">
-        <div className="flex items-center gap-2">
-          <BrandLogo size={30} />
-          <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/15 bg-[var(--bg-sidebar)] px-4 text-white lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <span className="flex items-center justify-center rounded-lg bg-[#f5f3ee] p-0.5">
+            <BrandLogo size={26} />
+          </span>
+          <span className="text-base font-medium text-white">MedLine</span>
         </div>
         <div className="flex items-center gap-2">
           <TextSizeControl compact />
@@ -280,36 +282,38 @@ export function AppShell() {
             type="button"
             aria-label="เปิดเมนู"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20"
           >
-            {mobileMenuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+            {mobileMenuOpen ? <X size={18} strokeWidth={1.75} /> : <Menu size={18} strokeWidth={1.75} />}
           </button>
         </div>
       </header>
 
-      {/* Clean Quiet Sidebar */}
+      {/* Deep Clinical Teal Sidebar */}
       <aside
         className={`no-print ${
           mobileMenuOpen ? "flex" : "hidden"
-        } fixed inset-x-0 top-14 bottom-0 z-20 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0`}
+        } fixed inset-x-0 top-14 bottom-0 z-20 flex-col justify-between border-r border-white/10 bg-[var(--bg-sidebar)] p-4 text-white shadow-[4px_0_16px_rgba(15,61,58,0.12)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0`}
       >
         <div>
           <div className="hidden items-center gap-2.5 px-2 py-1 lg:flex">
-            <BrandLogo size={32} />
-            <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
+            <span className="flex items-center justify-center rounded-lg bg-[#f5f3ee] p-0.5">
+              <BrandLogo size={28} />
+            </span>
+            <span className="text-base font-semibold tracking-tight text-white">MedLine</span>
           </div>
 
-          <div className="mt-2 px-2 py-2 lg:mt-4">
-            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+          <div className="mt-3 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 lg:mt-5">
+            <p className="truncate text-sm font-medium text-white">
               {session.name}
             </p>
-            <p className="truncate text-xs text-[var(--text-muted)]">
+            <p className="truncate text-xs text-[#b9deda]">
               {session.departmentOrRelation}
             </p>
           </div>
 
-          <nav aria-label="เมนูหลัก" className="mt-4">
-            <ul className="space-y-1">
+          <nav aria-label="เมนูหลัก" className="mt-5">
+            <ul className="space-y-1.5">
               {allowedNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = role === item.id;
@@ -321,16 +325,16 @@ export function AppShell() {
                         setRole(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
+                      className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm transition-colors duration-150 ${
                         active
-                          ? "bg-[var(--bg-card)] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--border-hairline)]"
-                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+                          ? "bg-white font-semibold text-[#0f3d3a] shadow-sm"
+                          : "text-[#d8efec] hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <Icon
-                        size={16}
-                        strokeWidth={1.5}
-                        className={active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
+                        size={17}
+                        strokeWidth={1.75}
+                        className={active ? "text-[#0b5e58]" : "text-[#9fd3cd]"}
                       />
                       <span className="truncate">{item.label}</span>
                     </button>
@@ -342,44 +346,44 @@ export function AppShell() {
         </div>
 
         {/* Clean Footer */}
-        <div className="space-y-2 border-t border-[var(--border-hairline)] pt-4 pb-10">
-          <div className="flex items-center justify-between px-2 pb-1">
-            <span className="text-xs text-[var(--text-muted)]">ขนาดอักษร</span>
+        <div className="space-y-2 border-t border-white/15 pt-4 pb-10">
+          <div className="flex items-center justify-between px-1 pb-1">
+            <span className="text-xs text-[#d8efec]">ขนาดอักษร</span>
             <TextSizeControl compact />
           </div>
 
           <Link
             href="/"
-            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[#d8efec] transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
-            <Home size={15} strokeWidth={1.5} />
+            <Home size={15} strokeWidth={1.75} className="text-[#9fd3cd]" />
             <span>หน้าแรกและคลังสื่อ</span>
           </Link>
 
           <button
             type="button"
             onClick={() => pdpaDialogRef.current?.showModal()}
-            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[#d8efec] transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
-            <ShieldCheck size={15} strokeWidth={1.5} className="text-[var(--accent)]" />
+            <ShieldCheck size={15} strokeWidth={1.75} className="text-[#7ee2d4]" />
             <span>ตั้งค่า PDPA</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+            className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[#d8efec] transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
-            <LogOut size={15} strokeWidth={1.5} />
+            <LogOut size={15} strokeWidth={1.75} className="text-[#9fd3cd]" />
             <span>ออกจากระบบ</span>
           </button>
 
-          <div className="flex items-center gap-1.5 px-2.5 pt-1 font-mono text-[11px] text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 px-2.5 pt-1 font-mono text-[11px] text-[#b9deda]">
             <Database
               size={12}
-              strokeWidth={1.5}
+              strokeWidth={1.75}
               className={
-                dataSource === "supabase" ? "text-[var(--positive)]" : "text-[var(--text-muted)]"
+                dataSource === "supabase" ? "text-[#6ee7b7]" : "text-[#b9deda]"
               }
             />
             <span>{dataSource === "supabase" ? "Supabase" : "Local Mock"}</span>

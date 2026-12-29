@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #f5f3ee;
-  --bg-sidebar: #ece9e1;
+  --bg-page: #e5eceb;
+  --bg-sidebar: #0f3d3a;
   --bg-card: #ffffff;
-  --bg-raised: #e6e2d8;
-  --border-hairline: rgba(15, 20, 21, 0.18);
-  --border-strong: rgba(15, 20, 21, 0.36);
+  --bg-card-header: #f0f5f4;
+  --bg-raised: #d9e5e3;
+  --bg-input: #f7fafa;
+  --border-hairline: rgba(15, 45, 43, 0.16);
+  --border-strong: rgba(15, 45, 43, 0.34);
 
-  --text-primary: #0f1415;
-  --text-secondary: #263034;
-  --text-muted: #434f55;
+  --text-primary: #0d1b1a;
+  --text-secondary: #243836;
+  --text-muted: #455c5a;
 
   --accent: #0b5e58;
-  --accent-hover: #084a45;
-  --accent-soft: rgba(11, 94, 88, 0.13);
-  --accent-border: rgba(11, 94, 88, 0.45);
+  --accent-hover: #084742;
+  --accent-soft: #d7eeeb;
+  --accent-border: #0b5e58;
 
   --positive: #146c33;
   --positive-soft: #ecfdf3;
@@ -24,6 +26,7 @@
   --critical: #b91c1c;
   --critical-soft: #fef2f2;
 
+  --card-shadow: 0 2px 10px rgba(15, 61, 58, 0.08);
   --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -67,6 +70,12 @@ a {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--card-shadow);
 }
 
 /* Native <dialog> modal scroll containment & subtle scale-fade entry */

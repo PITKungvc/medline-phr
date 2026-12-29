@@ -28,7 +28,7 @@ export function SiteNavbar() {
         ข้ามไปเนื้อหาหลัก
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/95 backdrop-blur-sm lg:static lg:bg-transparent lg:backdrop-blur-none">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-white shadow-[0_1px_4px_rgba(15,61,58,0.06)] lg:static">
         <div className="mx-auto flex h-[56px] max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-16 lg:px-8">
           <Link href="/" className="flex shrink-0 items-center gap-2" translate="no">
             <BrandLogo size={30} />
@@ -48,7 +48,7 @@ export function SiteNavbar() {
                   aria-current={active ? "page" : undefined}
                   className={`inline-flex h-10 items-center rounded-lg px-3.5 text-sm transition-colors duration-150 ${
                     active
-                      ? "bg-[var(--bg-card)] font-medium text-[var(--accent)] ring-1 ring-[var(--border-hairline)]"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
                   }`}
                 >

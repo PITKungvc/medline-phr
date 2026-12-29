@@ -179,7 +179,7 @@ export function CaregiverView({
       )}
 
       {/* 1-Tap Daily Medication Checklist */}
-      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5">
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 shadow-[var(--card-shadow)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Pill size={16} strokeWidth={1.5} aria-hidden="true" className="text-[var(--accent)]" />
@@ -230,7 +230,7 @@ export function CaregiverView({
 
       {/* Clean 2-Column Workspace for Selected Dependent */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
+        <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-[var(--card-shadow)]">
           <h2 className="text-base font-medium text-[var(--text-primary)]">
             บันทึกอาการแทนคุณ{selected.fullName.split(" ")[0]}
           </h2>
@@ -268,7 +268,7 @@ export function CaregiverView({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="เช่น ความดันเช้า 134/82 ทานยาครบ…"
-                className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-white"
               />
             </div>
 
@@ -283,7 +283,7 @@ export function CaregiverView({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="อาการประกอบ หรืออาหารที่ทาน…"
-                className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-white"
               />
             </div>
 
@@ -306,8 +306,8 @@ export function CaregiverView({
           </form>
         </section>
 
-        <section className="lg:col-span-7 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-6 py-4">
+        <section className="lg:col-span-7 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-6 py-4">
             <h2 className="text-base font-medium text-[var(--text-primary)]">
               ประวัติอาการของ{selected.fullName}
             </h2>

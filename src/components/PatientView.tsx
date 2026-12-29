@@ -337,16 +337,16 @@ export function PatientView({
               role="tab"
               aria-selected={active}
               onClick={() => onChangeTab(tab.id)}
-              className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm transition-colors duration-150 ${
+              className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm transition-colors duration-150 ${
                 active
-                  ? "bg-[var(--bg-card)] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-[var(--border-hairline)]"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                  ? "bg-[var(--accent)] font-medium text-white shadow-sm"
+                  : "border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
               }`}
             >
               <Icon
                 size={15}
-                strokeWidth={1.5}
-                className={active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
+                strokeWidth={1.75}
+                className={active ? "text-white" : "text-[var(--text-muted)]"}
               />
               <span>{tab.label}</span>
             </button>
@@ -406,7 +406,7 @@ export function PatientView({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Clean Composer */}
           <section className="lg:col-span-5">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 shadow-[var(--card-shadow)]">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-medium text-[var(--text-primary)]">
                   บันทึกอาการวันนี้
@@ -476,7 +476,7 @@ export function PatientView({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="เช่น ปวดหัวตุบๆ น้ำมูกใส หรือลื่นล้ม…"
-                    className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-white"
                   />
                   {voiceNotice && (
                     <p aria-live="polite" className="mt-1 text-xs text-[var(--warning)]">
@@ -498,7 +498,7 @@ export function PatientView({
                     value={rawNote}
                     onChange={(e) => setRawNote(e.target.value)}
                     placeholder="เวลาที่เริ่มเป็น หรือยาที่ทานไปแล้ว"
-                    className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-white"
                   />
                 </div>
 
@@ -564,8 +564,8 @@ export function PatientView({
 
           {/* Right: Flat, Scannable Expandable Timeline (no boxes inside boxes) */}
           <section className="lg:col-span-7">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-6 py-4">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-6 py-4">
                 <h2 className="text-base font-medium text-[var(--text-primary)]">
                   ไทม์ไลน์อาการ ({entries.length})
                 </h2>
@@ -648,7 +648,7 @@ export function PatientView({
       {/* TAB 2: LAB REPORT SCANNER */}
       {activeTab === "scanner" && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 space-y-4">
+          <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 space-y-4 shadow-[var(--card-shadow)]">
             <h2 className="text-base font-medium text-[var(--text-primary)]">
               สแกนใบผลตรวจ (AI OCR)
             </h2>
@@ -756,8 +756,8 @@ export function PatientView({
               </div>
             )}
 
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
-              <div className="border-b border-[var(--border-hairline)] px-6 py-4">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+              <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-6 py-4">
                 <h2 className="text-base font-medium text-[var(--text-primary)]">
                   ใบผลตรวจที่บันทึกไว้ ({labReports.length})
                 </h2>
@@ -984,8 +984,8 @@ export function PatientView({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left (4 cols): Quick PDPA Toggle List */}
             <aside className="no-print lg:col-span-4">
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)]">
-                <div className="border-b border-[var(--border-hairline)] px-4 py-3.5">
+              <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+                <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-card-header)] px-4 py-3.5">
                   <h3 className="text-sm font-medium text-[var(--text-primary)]">
                     เลือกข้อมูลที่ให้แพทย์เห็น
                   </h3>
@@ -1051,7 +1051,7 @@ export function PatientView({
             </aside>
 
             {/* Right (8 cols): Live 1-Page A4 Preview Sheet */}
-            <article className="print-a4-sheet lg:col-span-8 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 sm:p-8">
+            <article className="print-a4-sheet lg:col-span-8 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 shadow-[var(--card-shadow)] sm:p-8">
               <header className="flex flex-col gap-2 border-b-2 border-[var(--text-primary)] pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="font-mono text-xs text-[var(--accent)]">
