@@ -65,22 +65,22 @@ const CATEGORY_CARDS = [
   },
   {
     href: "/guides",
-    title: "คู่มือการแพทย์และ Red Flags",
+    title: "คู่มือแพทย์ & Red Flags",
     image: "/media/red-flags.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "guide").length,
     unit: "คู่มือ",
   },
   {
     href: "/research",
-    title: "บทความวิชาการและ PDPA",
+    title: "บทความวิจัย & PDPA",
     image: "/media/smartwatch-phr.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "research").length,
     unit: "บทความ",
   },
   {
     href: "/resources",
-    title: "สำหรับผู้ดูแลและสถานพยาบาล",
-    image: "/media/caregiver-family.jpg",
+    title: "ผู้ดูแล & สถานพยาบาล",
+    image: "/media/pdpa-hospital.jpg",
     count: MEDIA_ITEMS.filter((m) => m.category === "caregiver").length,
     unit: "คู่มือ",
   },
@@ -88,6 +88,7 @@ const CATEGORY_CARDS = [
 
 export function HomeHub() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const touchStartX = useRef<number | null>(null);
   const readerDialogRef = useRef<HTMLDialogElement>(null);
@@ -104,11 +105,12 @@ export function HomeHub() {
   };
 
   useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % totalSlides);
-    }, 6500);
+    }, 8500);
     return () => clearInterval(timer);
-  }, [totalSlides]);
+  }, [isPaused, totalSlides]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -150,6 +152,10 @@ export function HomeHub() {
           className="mx-auto max-w-[1200px] px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
         >
           <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsPaused(true)}
+            onBlurCapture={() => setIsPaused(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-[0_8px_28px_rgba(26,29,30,0.07)]"
@@ -279,14 +285,12 @@ export function HomeHub() {
                   />
                 </div>
                 <div className="p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="min-w-0 truncate text-base font-medium text-[var(--text-primary)]">
-                      {card.title}
-                    </h3>
-                    <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                      {card.count} {card.unit}
-                    </span>
-                  </div>
+                  <p className="font-mono text-xs text-[var(--accent)] tabular-nums">
+                    {card.count} {card.unit}
+                  </p>
+                  <h3 className="mt-1 text-base font-medium text-[var(--text-primary)] leading-snug">
+                    {card.title}
+                  </h3>
                 </div>
               </Link>
             ))}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { TextSizeControl } from "./TextSizeControl";
 
 export const SITE_NAV_LINKS = [
   { href: "/", label: "หน้าแรก" },
@@ -28,10 +29,10 @@ export function SiteNavbar() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-page)]/95 backdrop-blur-sm lg:static lg:bg-transparent lg:backdrop-blur-none">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:h-16 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5" translate="no">
-            <BrandLogo size={34} />
-            <span className="text-base font-medium tracking-tight text-[var(--text-primary)]">
+        <div className="mx-auto flex h-[56px] max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-16 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2" translate="no">
+            <BrandLogo size={30} />
+            <span className="text-[15px] font-medium tracking-tight text-[var(--text-primary)] sm:text-base">
               MedLine
             </span>
           </Link>
@@ -57,13 +58,15 @@ export function SiteNavbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <TextSizeControl compact />
+
             <Link
               href="/app"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
+              className="inline-flex h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[var(--accent)] px-[10px] text-[12px] font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97] sm:h-10 sm:gap-1.5 sm:px-4 sm:text-sm"
             >
               <span>เข้าสู่ระบบ</span>
-              <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" className="hidden sm:inline" />
             </Link>
 
             <button
@@ -71,7 +74,7 @@ export function SiteNavbar() {
               aria-label={mobileNavOpen ? "ปิดเมนูนำทาง" : "เปิดเมนูนำทาง"}
               aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((v) => !v)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-[transform,background-color] duration-150 active:scale-[0.96] lg:hidden"
+              className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-[transform,background-color] duration-150 active:scale-[0.96] lg:hidden"
             >
               {mobileNavOpen ? (
                 <X size={18} strokeWidth={1.5} aria-hidden="true" />

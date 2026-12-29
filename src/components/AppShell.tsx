@@ -39,6 +39,7 @@ import { CaregiverView } from "./CaregiverView";
 import { NfcSecurityView } from "./NfcSecurityView";
 import { AdminView } from "./AdminView";
 import { BrandLogo } from "./BrandLogo";
+import { TextSizeControl } from "./TextSizeControl";
 
 const SESSION_STORAGE_KEY = "medline_phr_session_v1";
 
@@ -273,14 +274,17 @@ export function AppShell() {
           <BrandLogo size={30} />
           <span className="text-base font-medium text-[var(--text-primary)]">MedLine</span>
         </div>
-        <button
-          type="button"
-          aria-label="เปิดเมนู"
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)]"
-        >
-          {mobileMenuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <TextSizeControl compact />
+          <button
+            type="button"
+            aria-label="เปิดเมนู"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)]"
+          >
+            {mobileMenuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+          </button>
+        </div>
       </header>
 
       {/* Clean Quiet Sidebar */}
@@ -339,6 +343,11 @@ export function AppShell() {
 
         {/* Clean Footer */}
         <div className="space-y-2 border-t border-[var(--border-hairline)] pt-4 pb-10">
+          <div className="flex items-center justify-between px-2 pb-1">
+            <span className="text-xs text-[var(--text-muted)]">ขนาดอักษร</span>
+            <TextSizeControl compact />
+          </div>
+
           <Link
             href="/"
             className="flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"

@@ -95,9 +95,9 @@ export function LoginView({ onLogin }: LoginViewProps) {
             </div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              <ArrowLeft size={14} strokeWidth={1.5} />
+              <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />
               <span>กลับหน้าแรก</span>
             </Link>
           </div>

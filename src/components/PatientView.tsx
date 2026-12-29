@@ -14,6 +14,8 @@ import {
   EyeOff,
   FileSearch,
   FileText,
+  Mic,
+  MicOff,
   Plus,
   ScanLine,
   Stethoscope,
@@ -82,6 +84,74 @@ export function PatientView({
   const [visibleToDoctor, setVisibleToDoctor] = useState(true);
   const [justSaved, setJustSaved] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(entries[0]?.id ?? null);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState("");
+
+  const startThaiVoiceInput = () => {
+    setVoiceNotice("");
+    const SpeechRec =
+      typeof window !== "undefined"
+        ? (
+            window as unknown as {
+              SpeechRecognition?: new () => {
+                lang: string;
+                interimResults: boolean;
+                onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+                onerror: () => void;
+                onend: () => void;
+                start: () => void;
+              };
+              webkitSpeechRecognition?: new () => {
+                lang: string;
+                interimResults: boolean;
+                onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+                onerror: () => void;
+                onend: () => void;
+                start: () => void;
+              };
+            }
+          ).SpeechRecognition ||
+          (
+            window as unknown as {
+              webkitSpeechRecognition?: new () => {
+                lang: string;
+                interimResults: boolean;
+                onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+                onerror: () => void;
+                onend: () => void;
+                start: () => void;
+              };
+            }
+          ).webkitSpeechRecognition
+        : undefined;
+
+    if (!SpeechRec) {
+      setVoiceNotice("เบราว์เซอร์นี้ไม่รองรับการพิมพ์ด้วยเสียง (แนะนำ Chrome / Edge)");
+      return;
+    }
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = "th-TH";
+      rec.interimResults = false;
+      setIsListening(true);
+      rec.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript ?? "";
+        if (spoken) {
+          setTitle((prev) => (prev ? `${prev} ${spoken}` : spoken));
+        }
+      };
+      rec.onerror = () => {
+        setIsListening(false);
+        setVoiceNotice("ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณาอนุญาตการใช้ไมค์");
+      };
+      rec.onend = () => setIsListening(false);
+      rec.start();
+    } catch {
+      setIsListening(false);
+      setVoiceNotice("ไม่สามารถเริ่มการรับเสียงได้");
+    }
+  };
 
   const [scanningIndex, setScanningIndex] = useState<number | null>(null);
   const [scannedPreview, setScannedPreview] = useState<Omit<
@@ -179,27 +249,27 @@ export function PatientView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onToggleReminder}
-            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-xs transition-colors duration-150 ${
+            className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3 text-xs transition-colors duration-150 ${
               reminderEnabled
                 ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                 : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
             }`}
           >
-            <Bell size={15} strokeWidth={1.5} />
+            <Bell size={15} strokeWidth={1.5} aria-hidden="true" />
             <span>{reminderEnabled ? "เตือน 20:00 น." : "ปิดแจ้งเตือน"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onChangeTab("medical-mode")}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
           >
-            <Stethoscope size={16} strokeWidth={1.5} />
-            <span>Medical Mode</span>
+            <Stethoscope size={16} strokeWidth={1.5} aria-hidden="true" />
+            <span>โหมดพบแพทย์ (A4)</span>
           </button>
         </div>
       </div>
@@ -215,7 +285,7 @@ export function PatientView({
             { id: "diary", label: "บันทึกประจำวัน", icon: Clock },
             { id: "scanner", label: "สแกนผลตรวจ", icon: ScanLine },
             { id: "profile", label: "ประวัติ & สมาร์ทวอทช์", icon: Activity },
-            { id: "medical-mode", label: "Medical Mode", icon: FileText },
+            { id: "medical-mode", label: "โหมดพบแพทย์ (A4)", icon: FileText },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -310,21 +380,50 @@ export function PatientView({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="diary-title"
-                    className="block text-xs text-[var(--text-secondary)]"
-                  >
-                    อาการหรือเหตุการณ์
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="diary-title"
+                      className="block text-sm text-[var(--text-secondary)]"
+                    >
+                      อาการหรือเหตุการณ์
+                    </label>
+                    <button
+                      type="button"
+                      onClick={startThaiVoiceInput}
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-[transform,background-color] duration-150 active:scale-[0.97] ${
+                        isListening
+                          ? "border-[var(--critical)] bg-[var(--critical-soft)] text-[var(--critical)]"
+                          : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)]/15"
+                      }`}
+                    >
+                      {isListening ? (
+                        <>
+                          <MicOff size={14} strokeWidth={1.5} aria-hidden="true" />
+                          <span>กำลังฟัง…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic size={14} strokeWidth={1.5} aria-hidden="true" />
+                          <span>พูดเพื่อจด (ไทย)</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <input
                     id="diary-title"
+                    name="diary-title"
                     type="text"
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="เช่น ปวดหัวตุบๆ น้ำมูกใส หรือลื่นล้ม"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    placeholder="เช่น ปวดหัวตุบๆ น้ำมูกใส หรือลื่นล้ม…"
+                    className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
+                  {voiceNotice && (
+                    <p aria-live="polite" className="mt-1 text-xs text-[var(--warning)]">
+                      {voiceNotice}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -344,9 +443,11 @@ export function PatientView({
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4 pt-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="mr-1 text-xs text-[var(--text-muted)]">ความรุนแรง</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 whitespace-nowrap text-xs text-[var(--text-muted)]">
+                      ความรุนแรง
+                    </span>
                     {([1, 2, 3, 4, 5] as const).map((lvl) => (
                       <button
                         key={lvl}
@@ -366,16 +467,16 @@ export function PatientView({
                   <button
                     type="button"
                     onClick={() => setVisibleToDoctor((v) => !v)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-hairline)] px-2.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]"
                   >
                     {visibleToDoctor ? (
                       <>
-                        <Eye size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
+                        <Eye size={14} strokeWidth={1.5} aria-hidden="true" className="text-[var(--accent)]" />
                         <span>แพทย์เห็น</span>
                       </>
                     ) : (
                       <>
-                        <EyeOff size={14} strokeWidth={1.5} />
+                        <EyeOff size={14} strokeWidth={1.5} aria-hidden="true" />
                         <span>ซ่อน</span>
                       </>
                     )}
@@ -384,7 +485,7 @@ export function PatientView({
 
                 <button
                   type="submit"
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#2d3234]"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 text-base font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[#2d3234] active:scale-[0.98]"
                 >
                   {justSaved ? (
                     <>
