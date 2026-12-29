@@ -15,6 +15,7 @@ import {
   CATEGORY_LABELS,
   DIAGNOSIS_HISTORY_V15,
   PREVIOUS_MEDICATIONS_V2,
+  buildClinicalFactHighlights,
   detectRedFlags,
 } from "@/lib/mock-data";
 
@@ -46,6 +47,10 @@ export function DoctorView({
   const visibleEntries = entries.filter((e) => e.visibleToDoctor);
   const hiddenCount = entries.length - visibleEntries.length;
   const redFlags = useMemo(() => detectRedFlags(entries), [entries]);
+  const factHighlights = useMemo(
+    () => buildClinicalFactHighlights(selectedPatient, visibleEntries),
+    [selectedPatient, visibleEntries]
+  );
 
   const filteredPatients = useMemo(() => {
     return patients.filter((p) => {
@@ -266,6 +271,32 @@ export function DoctorView({
                     <p className="mt-0.5 text-[var(--text-primary)]">{redFlags[0].reason}</p>
                   </div>
                 </div>
+              )}
+
+              {/* Fact-Only Clinical Pattern Highlights (no diagnostic steering) */}
+              {factHighlights.length > 0 && (
+                <section className="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)]/70 p-3.5 text-xs">
+                  <p className="font-medium text-[var(--text-primary)]">
+                    จุดสำคัญจากข้อมูล (Fact-Only · ไม่ชี้นำการวินิจฉัย)
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-[var(--text-secondary)] leading-relaxed">
+                    {factHighlights.map((fact) => (
+                      <li key={fact.id} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                            fact.kind === "allergy"
+                              ? "bg-[var(--critical)]"
+                              : fact.kind === "temporal"
+                              ? "bg-[var(--warning)]"
+                              : "bg-[var(--accent)]"
+                          }`}
+                        />
+                        <span>{fact.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
 
               {/* Timeline rows */}

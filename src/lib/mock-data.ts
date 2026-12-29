@@ -2,6 +2,7 @@ import type {
   AppointmentRecord,
   AuditLogEntry,
   AuthRole,
+  ClinicalFactHighlight,
   DiagnosisRecord,
   DiaryCategory,
   DiaryEntry,
@@ -10,6 +11,7 @@ import type {
   PatientProfile,
   PreviousMedication,
   RedFlagAlert,
+  TriageAssessment,
 } from "./types";
 
 export interface DemoAccount {
@@ -652,4 +654,120 @@ export function generateClinicalSummary(
     return `${sevLabel} post-traumatic headache following fall. Recommend neurological assessment.`;
   }
   return `${sevLabel} ${CATEGORY_LABELS[category]}: ${title}. (${rawNote.slice(0, 90)})`;
+}
+
+/**
+ * 3-Level Non-Diagnostic AI Symptom Triage for Patients (Green / Yellow / Red).
+ * Never names or diagnoses a disease — only advises urgency and next steps.
+ */
+export function assessSymptomTriage(entries: DiaryEntry[]): TriageAssessment {
+  const redFlags = detectRedFlags(entries);
+  const latest = entries[0];
+
+  if (redFlags.length > 0 || (latest && latest.severity >= 4)) {
+    const primary = redFlags[0];
+    return {
+      level: "red",
+      levelLabel: "ระดับแดง · ควรพบแพทย์ทันที",
+      headline: primary?.title ?? `อาการล่าสุดอยู่ในระดับรุนแรง (${latest?.title ?? ""})`,
+      reason:
+        primary?.reason ??
+        "ผู้ป่วยบันทึกระดับความรุนแรงสูง (4–5/5) ซึ่งควรได้รับการประเมินโดยแพทย์โดยเร็ว",
+      suggestedDepartment: "ห้องฉุกเฉิน (ER) หรือคลินิกผู้ป่วยนอกเร่งด่วน",
+      watchOutFor:
+        "หากมีอาการซึมลง อาเจียนพุ่ง หายใจลำบาก หรือเจ็บแน่นหน้าอก ให้โทร 1669 ทันที",
+    };
+  }
+
+  const hasModerate = entries.slice(0, 3).some((e) => e.severity === 3);
+  const combined = entries
+    .slice(0, 3)
+    .map((e) => `${e.title} ${e.rawNote}`)
+    .join(" ");
+
+  if (hasModerate || combined.match(/ใจสั่น|ชาปลายเท้า|แน่นหน้าอก|ปวดเข่า|ปวดท้อง/)) {
+    const dept = combined.match(/ใจสั่น|แน่นหน้าอก/)
+      ? "แผนกอายุรกรรม / โรคหัวใจ"
+      : combined.match(/น้ำมูก|คัดจมูก|ไอ/)
+      ? "แผนกอายุรกรรม / หู คอ จมูก"
+      : "คลินิกอายุรกรรมทั่วไป";
+
+    return {
+      level: "yellow",
+      levelLabel: "ระดับเหลือง · ควรนัดพบแพทย์ใน 24–48 ชม.",
+      headline: latest
+        ? `ควรตรวจติดตามอาการ: ${latest.title}`
+        : "พบอาการระดับปานกลางที่ควรติดตาม",
+      reason:
+        "มีอาการระดับปานกลางหรืออาการที่เกี่ยวข้องกับโรคประจำตัว ควรให้แพทย์ประเมินเพื่อวางแผนดูแลที่เหมาะสม",
+      suggestedDepartment: dept,
+      watchOutFor:
+        "หากอาการรุนแรงขึ้น ไข้สูง หรือมีอาการหอบเหนื่อย ให้เปลี่ยนไปพบแพทย์ทันที",
+    };
+  }
+
+  return {
+    level: "green",
+    levelLabel: "ระดับเขียว · เฝ้าดูอาการที่บ้านได้",
+    headline: "ยังไม่พบสัญญาณอันตรายจากการบันทึกล่าสุด",
+    reason:
+      "อาการที่บันทึกอยู่ในระดับเล็กน้อย สามารถพักผ่อนและจดบันทึกติดตามความเปลี่ยนแปลงต่อเนื่องทุกวันได้",
+    suggestedDepartment: "ติดตามอาการต่อเนื่องที่บ้าน (ยังไม่ต้องพบแพทย์เร่งด่วน)",
+    watchOutFor:
+      "หากอาการไม่ดีขึ้นภายใน 3–5 วัน หรือความรุนแรงเพิ่มขึ้นเป็นระดับ 3 ขึ้นไป ควรนัดพบแพทย์",
+  };
+}
+
+/**
+ * Fact-only clinical pattern highlights for Doctor View (zero diagnostic steering).
+ */
+export function buildClinicalFactHighlights(
+  patient: PatientProfile,
+  visibleEntries: DiaryEntry[]
+): ClinicalFactHighlight[] {
+  const facts: ClinicalFactHighlight[] = [];
+
+  if (patient.allergies.length > 0 && !patient.allergies[0].includes("ไม่มี")) {
+    facts.push({
+      id: "fact-allergy",
+      kind: "allergy",
+      text: `ประวัติแพ้ยา/อาหารที่ต้องระวัง: ${patient.allergies.join(" · ")}`,
+    });
+  }
+
+  const combined = visibleEntries.map((e) => `${e.title} ${e.rawNote}`).join(" ");
+  if (combined.match(/ล้ม|ตกบันได/) && combined.match(/ปวดหัว|ปวดศีรษะ/)) {
+    facts.push({
+      id: "fact-temporal-fall",
+      kind: "temporal",
+      text: "ลำดับเวลาจากบันทึก: อาการปวดศีรษะเกิดภายใน 24 ชม. หลังเหตุการณ์ลื่นตกบันได",
+    });
+  }
+
+  if (combined.match(/ไข้/) && combined.match(/หอบ|หัวใจเต้นเร็ว/)) {
+    facts.push({
+      id: "fact-temporal-fever",
+      kind: "temporal",
+      text: "กลุ่มอาการที่เกิดร่วมกัน: ไข้สูง (>38.5°C) ร่วมกับชีพจรเร็วและหอบเหนื่อย",
+    });
+  }
+
+  const highSeverityCount = visibleEntries.filter((e) => e.severity >= 3).length;
+  if (highSeverityCount > 0) {
+    facts.push({
+      id: "fact-severity",
+      kind: "severity",
+      text: `พบบันทึกระดับความรุนแรงปานกลาง–สูง (3–5/5) จำนวน ${highSeverityCount} จาก ${visibleEntries.length} รายการที่เปิดสิทธิ์`,
+    });
+  }
+
+  if (patient.latestVitalNote) {
+    facts.push({
+      id: "fact-vital",
+      kind: "vital",
+      text: `ค่าสัญญาณชีพล่าสุดที่บันทึกไว้: ${patient.latestVitalNote}`,
+    });
+  }
+
+  return facts;
 }

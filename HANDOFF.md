@@ -42,6 +42,11 @@ Required Env Vars (already set on Vercel Production & Development; pull via `ver
 - Admin: `admin@medline.th`
 - NFC Lock: PIN `1234` | Pattern `1-4-7-8-9` (L-shape) | Emergency Biometric Backup
 
+## Clinical AI & PDPA Safety Features
+- **3-Level Non-Diagnostic AI Triage (Patient View):** `assessSymptomTriage()` in `src/lib/mock-data.ts` classifies recorded symptoms into Green / Yellow / Red urgency with suggested clinic department and watch-out advice — never diagnoses or names a disease.
+- **Live Doctor View A4 Preview (Patient `medical-mode` tab):** Patients see the exact 1-page A4 sheet doctors will receive alongside a quick PDPA `Eye`/`EyeOff` toggle list that updates the preview immediately.
+- **Fact-Only Pattern Highlights (Doctor View A4):** `buildClinicalFactHighlights()` surfaces allergies, temporal links (e.g., headache within 24h of fall), severity counts, and latest vitals without diagnostic steering.
+
 ## Suggested Next Steps (Ready for Cloud / Mobile)
 1. Replace working brand name `"MedLine"` with final team name (if decided)
 2. Replace placeholder photos in `public/hero/` and `public/media/` with real team/product photos

@@ -133,3 +133,20 @@ export interface RedFlagAlert {
   recommendation: string;
   triggeredByEntryIds: string[];
 }
+
+export type TriageLevel = "green" | "yellow" | "red";
+
+export interface TriageAssessment {
+  level: TriageLevel;
+  levelLabel: string;
+  headline: string;
+  reason: string;
+  suggestedDepartment: string;
+  watchOutFor: string;
+}
+
+export interface ClinicalFactHighlight {
+  id: string;
+  kind: "temporal" | "severity" | "allergy" | "vital";
+  text: string;
+}
