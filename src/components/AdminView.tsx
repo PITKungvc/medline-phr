@@ -115,7 +115,7 @@ export function AdminView({
           >
             {totalRedFlagPatients}
           </p>
-          <p className="mt-0.5 text-xs text-[var(--text-muted)]">ตรวจพบโดย AI</p>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">คัดกรองจากบันทึกอาการ</p>
         </div>
 
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-4 shadow-[var(--card-shadow)]">

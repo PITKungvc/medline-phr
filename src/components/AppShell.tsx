@@ -515,7 +515,7 @@ export function AppShell() {
                 }}
                 className="h-4 w-4 accent-[var(--accent)]"
               />
-              <span>ยินยอมให้จัดเก็บและสรุปข้อมูลด้วย AI</span>
+              <span>ยินยอมให้จัดเก็บและสรุปข้อมูลสุขภาพ</span>
             </label>
 
             <button

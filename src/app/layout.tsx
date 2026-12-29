@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "MedLine — Personal Health Record & Clinical Timeline",
   description:
-    "แพลตฟอร์มบันทึกข้อมูลสุขภาพดิจิทัล สรุปไทม์ไลน์ด้วย AI และส่งต่อข้อมูลทางการแพทย์ผ่าน NFC ภายใต้สิทธิ์ PDPA",
+    "แพลตฟอร์มบันทึกข้อมูลสุขภาพดิจิทัล สรุปไทม์ไลน์สุขภาพ และส่งต่อข้อมูลทางการแพทย์ผ่าน NFC ภายใต้สิทธิ์ PDPA",
 };
 
 export default function RootLayout({

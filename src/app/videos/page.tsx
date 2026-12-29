@@ -5,7 +5,7 @@ export default function VideosPage() {
     <CategoryMediaPage
       category="video"
       title="วิดีโอสาธิตการใช้งาน MedLine"
-      description="รวมคลิปสั้นแนะนำวิธีบันทึกอาการ สแกนใบผลตรวจด้วย AI และการใช้งานบัตร NFC ทีละขั้นตอน"
+      description="รวมคลิปสั้นแนะนำวิธีบันทึกอาการ สแกนใบผลตรวจ และการใช้งานบัตร NFC ทีละขั้นตอน"
     />
   );
 }

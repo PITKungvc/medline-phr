@@ -277,7 +277,7 @@ export function DoctorView({
               {factHighlights.length > 0 && (
                 <section className="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)]/70 p-3.5 text-xs">
                   <p className="font-medium text-[var(--text-primary)]">
-                    จุดสำคัญจากข้อมูล (Fact-Only · ไม่ชี้นำการวินิจฉัย)
+                    จุดสำคัญจากบันทึกผู้ป่วย
                   </p>
                   <ul className="mt-1.5 space-y-1 text-[var(--text-secondary)] leading-relaxed">
                     {factHighlights.map((fact) => (
@@ -303,7 +303,7 @@ export function DoctorView({
               <section className="mt-5">
                 <div className="flex items-baseline justify-between">
                   <h3 className="font-mono text-xs text-[var(--text-muted)]">
-                    1. ประวัติอาการล่าสุด (AI Summary)
+                    1. ประวัติอาการล่าสุด
                   </h3>
                   {hiddenCount > 0 && (
                     <span className="text-[11px] text-[var(--text-muted)]">
@@ -359,7 +359,7 @@ export function DoctorView({
               )}
 
               <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-muted)]">
-                <span>สรุปโดย AI เพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค</span>
+                <span>สรุปจากบันทึกของผู้ป่วยเพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค</span>
                 <span className="font-mono tabular-nums">
                   ฉุกเฉิน: {selectedPatient.emergencyContact.phone}
                 </span>
@@ -390,7 +390,7 @@ export function DoctorView({
                       ผู้ป่วยบันทึก: {entry.rawNote}
                     </p>
                     <p className="text-xs text-[var(--accent)]">
-                      AI Clinical: {entry.clinicalSummary}
+                      สรุปทางการแพทย์: {entry.clinicalSummary}
                     </p>
                   </li>
                 ))}

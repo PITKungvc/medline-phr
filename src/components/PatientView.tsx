@@ -373,7 +373,7 @@ export function PatientView({
                 aria-hidden="true"
               />
               <p className={`text-sm font-medium ${triageStyles.label}`}>
-                AI Triage · {triage.levelLabel}
+                {triage.levelLabel}
               </p>
             </div>
             <p className="text-sm font-medium text-white">
@@ -638,7 +638,7 @@ export function PatientView({
                             {entry.rawNote}
                           </p>
                           <p className="text-xs text-[var(--accent)] leading-relaxed">
-                            AI Summary: {entry.clinicalSummary}
+                            สรุปสำหรับแพทย์: {entry.clinicalSummary}
                           </p>
                         </div>
                       )}
@@ -656,7 +656,7 @@ export function PatientView({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 space-y-4 shadow-[var(--card-shadow)]">
             <h2 className="text-base font-medium text-[var(--text-primary)]">
-              สแกนใบผลตรวจ (AI OCR)
+              สแกนใบผลตรวจ
             </h2>
 
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-4 py-7 text-center hover:bg-[var(--bg-raised)]">
@@ -698,7 +698,7 @@ export function PatientView({
           <section className="lg:col-span-7 space-y-4">
             {scanningIndex !== null && (
               <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-6 text-sm text-[var(--accent)]">
-                กำลังอ่านค่าจากใบผลตรวจด้วย AI...
+                กำลังอ่านค่าจากใบผลตรวจ…
               </div>
             )}
 
@@ -1118,7 +1118,7 @@ export function PatientView({
               <section className="mt-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h4 className="font-mono text-xs text-[var(--text-muted)]">
-                    1. ประวัติอาการล่าสุด (AI Summary)
+                    1. ประวัติอาการล่าสุด
                   </h4>
                   {hiddenCount > 0 && (
                     <span className="text-[11px] text-[var(--text-muted)]">
@@ -1175,7 +1175,7 @@ export function PatientView({
 
               <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-muted)]">
                 <span>
-                  สรุปโดย AI เพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค
+                  สรุปจากบันทึกของผู้ป่วยเพื่อประกอบการซักประวัติเท่านั้น ไม่ใช่คำวินิจฉัยโรค
                 </span>
                 <span className="font-mono tabular-nums">
                   ชีพจรล่าสุด {latestVital.heartRateBpm} bpm · นอน {latestVital.sleepHours.toFixed(1)} ชม.
