@@ -243,22 +243,28 @@ export function PatientView({
 
   const triageStyles = {
     red: {
-      box: "border-[rgba(185,28,28,0.45)] bg-[var(--critical-soft)]",
-      label: "text-[var(--critical)]",
-      dot: "bg-[var(--critical)]",
-      btn: "border-[rgba(185,28,28,0.45)] bg-[var(--bg-card)] text-[var(--critical)] hover:bg-[#fee2e2]",
+      box: "border-[#991B1B] bg-[#B91C1C] text-white shadow-[var(--card-shadow)]",
+      label: "text-white",
+      dot: "bg-white",
+      sub: "text-[#FEE2E2]",
+      muted: "text-[#FECACA]",
+      btn: "border-white bg-white text-[#991B1B] font-semibold hover:bg-[#FEF2F2]",
     },
     yellow: {
-      box: "border-[rgba(146,64,14,0.45)] bg-[var(--warning-soft)]",
-      label: "text-[var(--warning)]",
-      dot: "bg-[var(--warning)]",
-      btn: "border-[rgba(146,64,14,0.45)] bg-[var(--bg-card)] text-[var(--warning)] hover:bg-[#fef08a]",
+      box: "border-[#92400E] bg-[#B45309] text-white shadow-[var(--card-shadow)]",
+      label: "text-white",
+      dot: "bg-white",
+      sub: "text-[#FEF3C7]",
+      muted: "text-[#FDE68A]",
+      btn: "border-white bg-white text-[#92400E] font-semibold hover:bg-[#FFFBEB]",
     },
     green: {
-      box: "border-[rgba(20,108,51,0.4)] bg-[var(--positive-soft)]",
-      label: "text-[var(--positive)]",
-      dot: "bg-[var(--positive)]",
-      btn: "border-[rgba(20,108,51,0.4)] bg-[var(--bg-card)] text-[var(--positive)] hover:bg-[#dcfce7]",
+      box: "border-[#166534] bg-[#15803D] text-white shadow-[var(--card-shadow)]",
+      label: "text-white",
+      dot: "bg-white",
+      sub: "text-[#DCFCE7]",
+      muted: "text-[#BBF7D0]",
+      btn: "border-white bg-white text-[#166534] font-semibold hover:bg-[#F0FDF4]",
     },
   }[triage.level];
 
@@ -370,23 +376,23 @@ export function PatientView({
                 AI Triage · {triage.levelLabel}
               </p>
             </div>
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium text-white">
               {triage.headline}
             </p>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            <p className={`text-xs leading-relaxed ${triageStyles.sub}`}>
               {triage.reason}
             </p>
-            <div className="flex flex-col gap-1 pt-1 text-xs text-[var(--text-primary)] sm:flex-row sm:flex-wrap sm:gap-x-5">
+            <div className="flex flex-col gap-1 pt-1 text-xs text-white sm:flex-row sm:flex-wrap sm:gap-x-5">
               <span>
-                <strong className="font-medium">แผนกที่แนะนำ:</strong>{" "}
+                <strong className="font-semibold">แผนกที่แนะนำ:</strong>{" "}
                 {triage.suggestedDepartment}
               </span>
               <span>
-                <strong className="font-medium">ข้อควรสังเกต:</strong>{" "}
+                <strong className="font-semibold">ข้อควรสังเกต:</strong>{" "}
                 {triage.watchOutFor}
               </span>
             </div>
-            <p className="pt-0.5 text-[11px] text-[var(--text-muted)]">
+            <p className={`pt-0.5 text-[11px] ${triageStyles.muted}`}>
               ระบบประเมินความเร่งด่วนเบื้องต้นจากข้อมูลที่บันทึกเท่านั้น ไม่ระบุชื่อโรคและไม่ทดแทนการวินิจฉัยของแพทย์
             </p>
           </div>
