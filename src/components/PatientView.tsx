@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
   Bell,
   Calendar,
   Check,
@@ -13,7 +14,6 @@ import {
   Eye,
   EyeOff,
   FileSearch,
-  FileText,
   Mic,
   MicOff,
   Plus,
@@ -243,22 +243,22 @@ export function PatientView({
 
   const triageStyles = {
     red: {
-      box: "border-[rgba(220,38,38,0.28)] bg-[var(--critical-soft)]",
+      box: "border-[rgba(185,28,28,0.45)] bg-[var(--critical-soft)]",
       label: "text-[var(--critical)]",
       dot: "bg-[var(--critical)]",
-      btn: "border-[rgba(220,38,38,0.3)] bg-[var(--bg-card)] text-[var(--critical)] hover:bg-[#fef2f2]",
+      btn: "border-[rgba(185,28,28,0.45)] bg-[var(--bg-card)] text-[var(--critical)] hover:bg-[#fee2e2]",
     },
     yellow: {
-      box: "border-[rgba(180,83,9,0.28)] bg-[var(--warning-soft)]",
+      box: "border-[rgba(146,64,14,0.45)] bg-[var(--warning-soft)]",
       label: "text-[var(--warning)]",
       dot: "bg-[var(--warning)]",
-      btn: "border-[rgba(180,83,9,0.3)] bg-[var(--bg-card)] text-[var(--warning)] hover:bg-[#fffbeb]",
+      btn: "border-[rgba(146,64,14,0.45)] bg-[var(--bg-card)] text-[var(--warning)] hover:bg-[#fef08a]",
     },
     green: {
-      box: "border-[rgba(21,128,61,0.26)] bg-[var(--positive-soft)]",
+      box: "border-[rgba(20,108,51,0.4)] bg-[var(--positive-soft)]",
       label: "text-[var(--positive)]",
       dot: "bg-[var(--positive)]",
-      btn: "border-[rgba(21,128,61,0.3)] bg-[var(--bg-card)] text-[var(--positive)] hover:bg-[#f0fdf4]",
+      btn: "border-[rgba(20,108,51,0.4)] bg-[var(--bg-card)] text-[var(--positive)] hover:bg-[#dcfce7]",
     },
   }[triage.level];
 
@@ -291,11 +291,26 @@ export function PatientView({
 
           <button
             type="button"
-            onClick={() => onChangeTab("medical-mode")}
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-[transform,background-color] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.97]"
+            onClick={() =>
+              onChangeTab(activeTab === "medical-mode" ? "diary" : "medical-mode")
+            }
+            className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-[transform,background-color,border-color] duration-150 active:scale-[0.97] ${
+              activeTab === "medical-mode"
+                ? "border-2 border-[var(--accent)] bg-[var(--bg-card)] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+            }`}
           >
-            <Stethoscope size={16} strokeWidth={1.5} aria-hidden="true" />
-            <span>โหมดพบแพทย์ (A4)</span>
+            {activeTab === "medical-mode" ? (
+              <>
+                <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>กลับหน้าบันทึก</span>
+              </>
+            ) : (
+              <>
+                <Stethoscope size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>โหมดพบแพทย์ (A4)</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -311,7 +326,6 @@ export function PatientView({
             { id: "diary", label: "บันทึกประจำวัน", icon: Clock },
             { id: "scanner", label: "สแกนผลตรวจ", icon: ScanLine },
             { id: "profile", label: "ประวัติ & สมาร์ทวอทช์", icon: Activity },
-            { id: "medical-mode", label: "โหมดพบแพทย์ (A4)", icon: FileText },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
